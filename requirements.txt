@@ -1,2 +1,36 @@
 fastapi
 uvicorn[standard]
+sqlalchemy
+alembic
+bcrypt
+python-jose[cryptography]
+pydantic-settings
+python-dotenv
+
+# Phase 3: 文档解析
+pypdf
+python-docx
+markdown
+
+# Phase 3: 中文分块
+langchain-text-splitters
+
+# Phase 4: 嵌入模型 + 向量数据库
+sentence-transformers
+chromadb
+
+# Phase 5: LLM 对话
+openai
+
+# Phase 6: 评测
+numpy
+
+# Phase 5+: 混合检索（BM25）
+rank_bm25
+
+# 文件上传 / 表单解析（必需）
+python-multipart
+
+# 测试依赖
+pytest
+httpx
