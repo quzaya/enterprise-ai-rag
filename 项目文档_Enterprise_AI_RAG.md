@@ -97,7 +97,6 @@ Git 现状：`main` 分支仅 3 个提交（初始框架 + 修复 + README），
 ```
 G:\enterprise-ai-rag
 ├── main.py                      # FastAPI 应用入口（CORS、路由挂载、静态文件）
-├── create_db.py                 # 建表脚本（Base.metadata.create_all）
 ├── requirements.txt             # 依赖清单
 ├── alembic.ini / alembic/       # 数据库迁移（2 个版本）
 ├── app/
@@ -110,8 +109,7 @@ G:\enterprise-ai-rag
 ├── static/                      # 前端 SPA（index.html、diag.html、css/、js/）
 ├── tests/                       # test_phase34.py、test_phase5.py、test_phase6.py
 ├── data/                        # 运行时数据（uploads、chroma_db，已 gitignore）
-├── enterprise_ai.db             # SQLite 业务数据库（已 gitignore）
-└── *.html                       # 阶段方案/学习路线/使用文档（历史沉淀）
+└── *.md                         # 项目文档 / 使用手册 / 修改完善方案
 ```
 
 ## 5. 数据模型
@@ -150,7 +148,7 @@ User (用户)
 
 **evaluation_results**：id、task_id、question、answer、contexts(JSON)、ground_truth、faithfulness、answer_relevancy、context_precision、context_recall、answer_correctness
 
-> 注：chat 与 evaluation 相关表由 `create_db.py`（create_all）创建，**未包含在 Alembic 迁移中**（见第 14 节风险提示）。
+> 注：全部 8 张业务表均已纳入 Alembic 迁移管理（最新版本 c3d9a1f2e4b7）；Docker 部署启动时自动执行 `alembic upgrade head`。
 
 ## 6. API 接口总览（35 个端点，全部位于 /api/v1）
 
@@ -328,17 +326,17 @@ SPA 共 4 个页面，由 `router.js`（history.pushState + 路由守卫 + 生�
 
 测试特点：独立测试数据库（test_phase5.db / test_phase6.db）、注册登录辅助函数、跨用户隔离验证、无 LLM Key 时 SSE 仍返回 200（错误在流内）。
 
-## 12. 项目沉淀文档（根目录 HTML）
+## 12. 项目文档
+
+当前维护的文档（Markdown）：
 
 | 文件 | 内容 |
 | --- | --- |
-| 学习路线图.html | 8 个 Phase 的学习路线（早期生成） |
-| 完善方案_基于GitHub最佳实践.html | 基于 6 个开源项目的 7 阶段完善方案 |
-| Phase3_4_完善方案.html | 文档解析 + 向量嵌入实施计划 |
-| Phase5_RAG问答方案.html | RAG 问答 + 前端界面方案 |
-| Phase5_前端美化方案.html | 前端重构美化方案 |
-| Phase6_评测系统方案.html | 评测系统方案（7 个参考项目调研 + 5 指标） |
-| 使用文档_Enterprise_AI_RAG.html | 早前生成的使用文档（与本文档互补） |
+| 项目文档_Enterprise_AI_RAG.md | 本文档：架构、数据模型、API、已知问题 |
+| 使用手册_Enterprise_AI_RAG.md | 安装配置、前端指南、API 示例、FAQ |
+| 修改完善方案_Enterprise_AI_RAG.md | 修复与增强的完整实施记录（批次 A~D） |
+
+> 早期阶段沉淀的 HTML 方案文档（学习路线图、完善方案、Phase 3~6 方案、旧版使用文档）已于 2026-08-03 整理时从工作区移除，完整内容保留在 Git 历史中（提交 188ba17 及之前）。
 
 ## 13. 数据库当前状态（2026-08-02 实查）
 
