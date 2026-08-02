@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enterprise AI RAG — 企业知识库</title>
+<link rel="stylesheet" href="/static/css/variables.css?v=20260803c">
+<link rel="stylesheet" href="/static/css/base.css?v=20260803c">
+<link rel="stylesheet" href="/static/css/components.css?v=20260803c">
+<link rel="stylesheet" href="/static/css/layout.css?v=20260803c">
+<link rel="stylesheet" href="/static/css/chat.css?v=20260803c">
+<link rel="stylesheet" href="/static/css/responsive.css?v=20260803c">
+<link rel="stylesheet" href="/static/css/evaluation.css?v=20260803c">
+<link rel="stylesheet" href="/static/css/auth.css?v=20260803c">
+<!-- highlight.js（本地化，避免依赖外网 CDN） -->
+<link rel="stylesheet" href="/static/vendor/github.min.css?v=20260803c" id="hljs-theme">
+</head>
+<body>
+
+<!-- ════════════════════════════════════════ -->
+<!-- Page 1: 登录/注册 (Modern Split-Screen) -->
+<!-- ════════════════════════════════════════ -->
+<div id="page-auth" class="auth-page">
+  <!-- 左侧品牌区 -->
+  <div class="auth-brand">
+    <div class="brand-grid-bg"></div>
+    <div class="brand-glow"></div>
+    <div class="brand-content">
+      <div class="brand-logo-wrap">
+        <div class="brand-logo">🧠</div>
+        <div class="brand-logo-ring"></div>
+      </div>
+      <h1 class="brand-title">Enterprise RAG</h1>
+      <p class="brand-desc">基于大语言模型的企业知识库智能问答平台<br>支持多知识库管理、文档解析、RAG 检索增强与质量评测</p>
+      <div class="brand-features">
+        <div class="brand-feature">
+          <span class="bf-icon">📚</span>
+          <span class="bf-text">多知识库管理</span>
+        </div>
+        <div class="brand-feature">
+          <span class="bf-icon">🔍</span>
+          <span class="bf-text">智能语义检索</span>
+        </div>
+        <div class="brand-feature">
+          <span class="bf-icon">📊</span>
+          <span class="bf-text">自动化质量评测</span>
+        </div>
+        <div class="brand-feature">
+          <span class="bf-icon">⚡</span>
+          <span class="bf-text">流式实时响应</span>
+        </div>
+      </div>
+    </div>
+    <div class="brand-footer">v1.0.0 · Built with FastAPI + DeepSeek</div>
+  </div>
+
+  <!-- 右侧表单区 -->
+  <div class="auth-form-panel">
+    <div class="auth-form-card">
+      <div class="auth-form-header">
+        <h2 class="auth-form-title">欢迎回来</h2>
+        <p class="auth-form-sub">请输入您的账号信息以继续使用</p>
+      </div>
+
+      <div class="auth-tabs-pill">
+        <button class="auth-tab active" data-tab="login">登录</button>
+        <button class="auth-tab" data-tab="register">注册</button>
+      </div>
+
+      <div id="auth-error" class="auth-error hidden"></div>
+
+      <!-- 登录表单 -->
+      <form id="form-login">
+        <div class="form-group-auth">
+          <label>用户名</label>
+          <div class="input-icon-wrap">
+            <svg class="input-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <input type="text" name="username" placeholder="请输入用户名" required autocomplete="username">
+          </div>
+        </div>
+        <div class="form-group-auth">
+          <label>密码</label>
+          <div class="input-icon-wrap">
+            <svg class="input-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <input type="password" name="password" placeholder="请输入密码" required autocomplete="current-password">
+            <button type="button" class="input-eye input-icon" data-action="toggle-password">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <button type="submit" class="btn-auth-submit">登 录</button>
+      </form>
+
+      <!-- 注册表单 -->
+      <form id="form-register" class="hidden">
+        <div class="form-group-auth">
+          <label>用户名</label>
+          <div class="input-icon-wrap">
+            <svg class="input-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <input type="text" name="username" placeholder="3-50位字符" required minlength="3" maxlength="50">
+          </div>
+        </div>
+        <div class="form-group-auth">
+          <label>邮箱</label>
+          <div class="input-icon-wrap">
+            <svg class="input-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            <input type="email" name="email" placeholder="your@email.com" required>
+          </div>
+        </div>
+        <div class="form-group-auth">
+          <label>密码</label>
+          <div class="input-icon-wrap">
+            <svg class="input-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <input type="password" name="password" placeholder="至少6位" required minlength="6">
+            <button type="button" class="input-eye input-icon" data-action="toggle-password">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <button type="submit" class="btn-auth-submit">注 册</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════ -->
+<!-- Page 2: 聊天主界面                     -->
+<!-- ════════════════════════════════════════ -->
+<div id="page-chat" class="app-layout hidden">
+  <!-- 侧边栏遮罩 (移动端) -->
+  <div class="sidebar-overlay"></div>
+
+  <!-- 侧边栏 -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h3>🧠 Enterprise RAG</h3>
+      <div class="header-actions">
+        <button class="btn btn-ghost btn-icon" id="btn-eval" title="评测中心">📊</button>
+        <button class="btn btn-ghost btn-icon" id="btn-manage" title="知识库管理">⚙</button>
+        <button class="btn btn-ghost btn-icon mobile-menu-btn" id="btn-toggle-sidebar" title="菜单" style="display:none">☰</button>
+      </div>
+    </div>
+
+    <!-- KB Tab List -->
+    <div class="sidebar-section">
+      <h4>📚 知识库</h4>
+      <div class="kb-tab-list" id="kb-tab-list">
+        <div class="empty-state" style="padding:12px"><p style="font-size:.82em">加载中…</p></div>
+      </div>
+    </div>
+
+    <!-- Session Search -->
+    <div class="sidebar-search">
+      <input type="text" id="session-search" placeholder="🔍 搜索会话… (Ctrl+K)">
+    </div>
+
+    <!-- New Session -->
+    <div class="sidebar-section" style="padding-top:0">
+      <button class="btn btn-primary btn-sm btn-new-session" id="btn-new-session">
+        <span>+ 新会话</span>
+      </button>
+    </div>
+
+    <!-- Session List -->
+    <div class="sidebar-scroll" id="session-list">
+      <div class="empty-state" style="padding:20px">
+        <p style="font-size:.85em">选择知识库后查看会话</p>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <button class="theme-toggle">
+        <span class="theme-toggle-icon">🌙</span>
+        <span class="theme-toggle-text">暗色模式</span>
+      </button>
+      <button class="btn btn-ghost btn-sm" id="btn-logout" style="width:100%;color:var(--text-secondary)">
+        ← 退出登录
+      </button>
+    </div>
+  </aside>
+
+  <!-- 聊天主区域 -->
+  <main class="main-area">
+    <div class="chat-header">
+      <span class="kb-name" id="current-kb-name">选择一个知识库开始对话</span>
+      <div class="header-right">
+        <span class="shortcut-hint" style="display:none" id="shortcut-hint">
+          <span class="kbd">Enter</span> 发送
+          <span class="kbd">Shift+Enter</span> 换行
+        </span>
+      </div>
+    </div>
+
+    <div class="chat-messages" id="chat-messages">
+      <div class="empty-chat">
+        <svg viewBox="0 0 80 80" fill="none">
+          <rect x="10" y="15" width="60" height="50" rx="10" stroke="currentColor" stroke-width="2.5" opacity="0.4"/>
+          <circle cx="40" cy="40" r="10" stroke="currentColor" stroke-width="2.5" opacity="0.4"/>
+          <path d="M24 60c0-8.8 7.2-16 16-16s16 7.2 16 16" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" opacity="0.4"/>
+          <circle cx="55" cy="22" r="8" fill="var(--accent)" opacity="0.15"/>
+          <text x="55" y="25" text-anchor="middle" font-size="10" fill="var(--accent)">?</text>
+        </svg>
+        <h3>开始对话</h3>
+        <p>选择左侧知识库，输入问题，AI 将从您的文档中检索并回答</p>
+        <p class="text-tertiary" style="font-size:.8em">支持 Markdown 格式回复 · 代码高亮 · 引用溯源</p>
+      </div>
+    </div>
+
+    <div class="chat-input-area">
+      <div class="chat-input-row">
+        <textarea id="chat-input" rows="1" placeholder="请先选择知识库… (Enter 发送, Shift+Enter 换行)" disabled></textarea>
+        <button class="btn btn-primary btn-send" id="btn-send" disabled title="发送 (Enter)">➤</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ════════════════════════════════════════ -->
+<!-- Page 3: 知识库管理                     -->
+<!-- ════════════════════════════════════════ -->
+<div id="page-manage" class="app-layout hidden">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h3>🧠 Enterprise RAG</h3>
+    </div>
+    <div style="padding:16px">
+      <a href="#" class="back-btn" id="btn-back-chat">← 返回聊天</a>
+    </div>
+    <div class="sidebar-footer">
+      <button class="theme-toggle">
+        <span class="theme-toggle-icon">🌙</span>
+        <span class="theme-toggle-text">暗色模式</span>
+      </button>
+      <button class="btn btn-ghost btn-sm" id="btn-logout2" style="width:100%;color:var(--text-secondary)">
+        ← 退出登录
+      </button>
+    </div>
+  </aside>
+
+  <main class="manage-area">
+    <div class="manage-header">
+      <h2>📚 知识库管理</h2>
+    </div>
+
+    <!-- Dashboard Stats -->
+    <div class="stats-grid stagger">
+      <div class="stat-card">
+        <div class="stat-icon purple">📚</div>
+        <div>
+          <div class="stat-value" id="stat-kb-count">0</div>
+          <div class="stat-label">知识库</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green">📄</div>
+        <div>
+          <div class="stat-value" id="stat-doc-count">0</div>
+          <div class="stat-label">文档总数</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon blue">💬</div>
+        <div>
+          <div class="stat-value" id="stat-chat-count">0</div>
+          <div class="stat-label">问答会话</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon amber">💾</div>
+        <div>
+          <div class="stat-value" id="stat-storage">0 MB</div>
+          <div class="stat-label">存储用量 (估)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Create KB Form -->
+    <div class="create-kb-form">
+      <div class="form-group">
+        <label>名称</label>
+        <input type="text" id="new-kb-name" placeholder="知识库名称" maxlength="200">
+      </div>
+      <div class="form-group">
+        <label>描述</label>
+        <input type="text" id="new-kb-desc" placeholder="可选描述">
+      </div>
+      <button class="btn btn-primary" id="btn-create-kb">创建</button>
+    </div>
+
+    <!-- KB List -->
+    <div class="kb-grid" id="kb-list">
+      <div class="empty-state">
+        <svg viewBox="0 0 80 80" fill="none">
+          <rect x="12" y="14" width="56" height="52" rx="8" stroke="currentColor" stroke-width="2" opacity="0.3"/>
+          <path d="M24 38h32M24 28h24M24 48h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.3"/>
+        </svg>
+        <h4>还没有知识库</h4>
+        <p>在上面创建一个知识库，然后上传文档</p>
+      </div>
+    </div>
+
+    <!-- Document Detail Area -->
+    <div id="kb-detail-area" class="hidden">
+      <div class="doc-section">
+        <div class="doc-section-header">
+          <h3>📄 文档管理 — <span id="detail-kb-name"></span></h3>
+          <div style="display:flex;gap:8px;align-items:center">
+            <select id="doc-status-filter" style="padding:6px 10px;font-size:.85em">
+              <option value="all">全部状态</option>
+              <option value="uploaded">待处理</option>
+              <option value="processing">处理中</option>
+              <option value="completed">已入库</option>
+              <option value="failed">失败</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Upload Area -->
+        <div class="upload-area" id="upload-area">
+          <div class="big-icon">📤</div>
+          <p>点击或拖拽上传文档</p>
+          <p style="font-size:.8em;margin-top:4px">支持 PDF、Word、Markdown、TXT</p>
+          <input type="file" id="file-input" accept=".pdf,.docx,.md,.txt" hidden multiple>
+        </div>
+        <div class="upload-progress" id="upload-progress">
+          <div class="progress-label">
+            <span id="upload-progress-label">上传中…</span>
+            <span id="upload-progress-percent">0%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="upload-progress-fill" style="width:0%"></div>
+          </div>
+        </div>
+
+        <!-- Batch Action Bar -->
+        <div class="batch-bar hidden" id="batch-bar">
+          <span class="selected-count">已选 0 项</span>
+          <button class="btn btn-danger btn-xs" id="btn-batch-delete">批量删除</button>
+          <button class="btn btn-ghost btn-xs" id="btn-clear-selection">取消选择</button>
+        </div>
+
+        <!-- Document Table -->
+        <div class="doc-table-wrap">
+          <table class="doc-table">
+            <thead>
+              <tr>
+                <th class="col-checkbox"><input type="checkbox" id="select-all-docs" title="全选"></th>
+                <th data-sort="filename">文件名 <span class="sort-arrow">⇅</span></th>
+                <th data-sort="file_type" style="width:80px">类型 <span class="sort-arrow">⇅</span></th>
+                <th data-sort="status" class="col-status">状态 <span class="sort-arrow">⇅</span></th>
+                <th data-sort="created_at" style="width:160px">时间 <span class="sort-arrow">⇅</span></th>
+                <th class="col-actions">操作</th>
+              </tr>
+            </thead>
+            <tbody id="doc-table-body">
+              <tr><td colspan="6" style="text-align:center;padding:32px;color:var(--text-tertiary)">加载中…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ════════════════════════════════════════ -->
+<!-- Page 4: 评测仪表盘                    -->
+<!-- ════════════════════════════════════════ -->
+<div id="page-eval" class="app-layout hidden">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h3>🧠 Enterprise RAG</h3>
+    </div>
+    <div style="padding:16px">
+      <a href="#" class="back-btn" id="btn-eval-back-chat">← 返回聊天</a>
+      <a href="#" class="back-btn" id="btn-eval-back-manage" style="margin-top:8px">← 返回管理</a>
+      <div style="margin-top:16px">
+        <label style="font-size:.8em;color:var(--text-secondary)">选择知识库</label>
+        <select id="eval-kb-select" style="width:100%;margin-top:4px;padding:6px 8px;font-size:.85em;border-radius:6px;border:1px solid var(--border);background:var(--bg-input);color:var(--text)">
+          <option value="">— 请选择 —</option>
+        </select>
+      </div>
+    </div>
+    <div class="sidebar-footer">
+      <button class="theme-toggle">
+        <span class="theme-toggle-icon">🌙</span>
+        <span class="theme-toggle-text">暗色模式</span>
+      </button>
+      <button class="btn btn-ghost btn-sm" id="btn-logout3" style="width:100%;color:var(--text-secondary)">
+        ← 退出登录
+      </button>
+    </div>
+  </aside>
+
+  <main class="manage-area">
+    <div class="manage-header">
+      <h2>📊 评测中心</h2>
+      <span style="font-size:.85em;color:var(--text-secondary)" id="eval-kb-name-display">请先在左侧选择知识库</span>
+    </div>
+
+    <!-- Metric Cards -->
+    <div class="stats-grid stagger" id="eval-stats" style="display:none">
+      <div class="stat-card">
+        <div class="stat-icon purple">⭐</div>
+        <div><div class="stat-value" id="eval-overall">—</div><div class="stat-label">综合评分</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green">🎯</div>
+        <div><div class="stat-value" id="eval-faithfulness">—</div><div class="stat-label">忠实度</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon blue">📌</div>
+        <div><div class="stat-value" id="eval-relevancy">—</div><div class="stat-label">答案相关性</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon amber">🔍</div>
+        <div><div class="stat-value" id="eval-precision">—</div><div class="stat-label">上下文精度</div></div>
+      </div>
+    </div>
+
+    <!-- Trend -->
+    <div id="eval-trend" class="card" style="display:none;margin-top:16px;padding:12px 16px;font-size:.85em"></div>
+
+    <!-- Dataset Management -->
+    <div class="card" style="margin-top:20px">
+      <h4 style="margin-bottom:12px">📋 评测数据集</h4>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+        <div class="form-group" style="flex:1;min-width:200px">
+          <label style="font-size:.8em">数据集名称</label>
+          <input type="text" id="new-ds-name" placeholder="命名你的数据集" style="font-size:.85em">
+        </div>
+        <div class="form-group" style="min-width:120px">
+          <label style="font-size:.8em">方式</label>
+          <select id="new-ds-source" style="font-size:.85em;padding:6px 10px">
+            <option value="manual">手动输入 JSON</option>
+            <option value="ai_generated">🤖 AI 自动生成</option>
+          </select>
+        </div>
+        <div class="form-group" id="ds-count-group" style="display:none;min-width:100px">
+          <label style="font-size:.8em">题目数量</label>
+          <input type="number" id="new-ds-count" value="10" min="1" max="50" style="font-size:.85em;width:80px">
+        </div>
+        <div class="form-group" id="ds-items-group" style="flex:1;min-width:250px">
+          <label style="font-size:.8em">问答对 JSON</label>
+          <textarea id="new-ds-items" rows="3" placeholder='[{"question":"...", "ground_truth":"..."},...]' style="font-size:.8em;font-family:monospace"></textarea>
+        </div>
+        <button class="btn btn-primary" id="btn-create-ds" style="height:fit-content">创建</button>
+      </div>
+    </div>
+
+    <!-- Dataset List -->
+    <div class="card" style="margin-top:16px">
+      <h4 style="margin-bottom:8px">已有数据集</h4>
+      <div id="eval-ds-list">
+        <div class="empty-state" style="padding:20px"><p>暂无数据集</p></div>
+      </div>
+    </div>
+
+    <!-- Task List -->
+    <div class="card" style="margin-top:16px" id="eval-tasks-section" style="display:none">
+      <h4 style="margin-bottom:8px">📝 评测任务</h4>
+      <div id="eval-task-list">
+        <div class="empty-state" style="padding:20px"><p>暂无评测记录</p></div>
+      </div>
+    </div>
+
+    <!-- Report Detail (hidden initially) -->
+    <div class="card hidden" id="eval-report-area" style="margin-top:20px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <h4>📄 评测报告</h4>
+        <button class="btn btn-ghost btn-xs" id="btn-close-report">✕ 关闭</button>
+      </div>
+      <div id="eval-report-content"></div>
+    </div>
+  </main>
+</div>
+
+<!-- Scripts（本地化，避免依赖外网 CDN） -->
+<script src="/static/vendor/marked.min.js?v=20260803c"></script>
+<script src="/static/vendor/highlight.min.js?v=20260803c"></script>
+<script src="/static/js/theme.js?v=20260803c"></script>
+<script src="/static/js/router.js?v=20260803c"></script>
+<script src="/static/js/api.js?v=20260803c"></script>
+<script src="/static/js/chat.js?v=20260803c"></script>
+<script src="/static/js/manage.js?v=20260803c"></script>
+<script src="/static/js/evaluation.js?v=20260803c"></script>
+<script src="/static/js/app.js?v=20260803c"></script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+/* ═══════════════════════════════════════════════════════
+   Evaluation — 评测仪表盘专用样式
+   ═══════════════════════════════════════════════════════ */
+
+/* — Dataset Card — */
+.ds-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 8px;
+  transition: all .15s;
+  cursor: pointer;
+}
+.ds-card:hover { border-color: var(--accent); background: var(--accent-light); }
+.ds-card .ds-name { font-weight: 600; font-size: .9em; }
+.ds-card .ds-meta { font-size: .78em; color: var(--text-secondary); }
+.ds-card .ds-actions { display: flex; gap: 6px; }
+
+.ds-card.selected { border-color: var(--accent); border-width: 2px; background: var(--accent-light); }
+
+/* — Task Card — */
+.task-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 8px;
+  transition: all .15s;
+}
+.task-card:hover { border-color: var(--accent); }
+.task-card .task-info { font-size: .85em; }
+.task-card .task-meta { font-size: .78em; color: var(--text-secondary); }
+.task-card .task-actions { display: flex; gap: 6px; align-items: center; }
+
+/* — Status Badges — */
+.eval-status {
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: .75em;
+  font-weight: 500;
+}
+.eval-status.pending { background: #f1f5f9; color: #64748b; }
+.eval-status.running { background: #dbeafe; color: #2563eb; animation: pulse 1.5s infinite; }
+.eval-status.completed { background: #dcfce7; color: #16a34a; }
+.eval-status.failed { background: #fef2f2; color: #dc2626; }
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .5; }
+}
+
+/* — Score bars — */
+.score-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: .82em;
+}
+.score-bar-wrap .score-label { width: 120px; flex-shrink: 0; }
+.score-bar-wrap .score-value { width: 60px; text-align: right; flex-shrink: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.score-bar-bg {
+  flex: 1;
+  height: 8px;
+  background: var(--border);
+  border-radius: 4px;
+}
+.score-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width .6s ease;
+}
+.score-bar-fill.green { background: var(--success); }
+.score-bar-fill.amber { background: var(--warning); }
+.score-bar-fill.red { background: var(--danger); }
+
+/* — Report table — */
+.eval-report-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .82em;
+}
+.eval-report-table th {
+  background: var(--accent-light);
+  color: var(--accent);
+  padding: 8px 10px;
+  text-align: left;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.eval-report-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.eval-report-table .col-score {
+  text-align: center;
+  width: 70px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.score-good { color: var(--success); }
+.score-warn { color: var(--warning); }
+.score-bad { color: var(--danger); }
+
+.eval-report-table .col-expand {
+  width: 30px;
+  text-align: center;
+  cursor: pointer;
+  color: var(--accent);
+}
+
+.eval-detail-row td {
+  padding: 12px 14px;
+  background: var(--bg-card);
+  font-size: .8em;
+}
+.eval-detail-row .detail-label {
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+}
+.eval-detail-row .detail-content {
+  max-height: 120px;
+  overflow-y: auto;
+  background: var(--bg-input);
+  padding: 8px 10px;
+  border-radius: 6px;
+  white-space: pre-wrap;
+  font-size: .85em;
+  line-height: 1.6;
+}
+
+/* — Progressive score bar — */
+.progress-score {
+  display: flex;
+  height: 10px;
+  border-radius: 5px;
+  overflow: hidden;
+  margin-top: 12px;
+}
+.progress-score .seg { transition: width .6s ease; }
+.progress-score .seg.green { background: var(--success); }
+.progress-score .seg.amber { background: var(--warning); }
+.progress-score .seg.red { background: var(--danger); }
+.progress-score .seg.gray { background: var(--border); }

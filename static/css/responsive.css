@@ -1,0 +1,160 @@
+/* ═══════════════════════════════════════════════════════
+   Responsive — 平板 / 移动端适配
+   参考: LobeChat mobile SPA
+   ═══════════════════════════════════════════════════════ */
+
+/* ── Tablet (≤ 1024px) ───────────────────── */
+@media (max-width: 1024px) {
+  .sidebar {
+    width: 220px;
+    min-width: 220px;
+  }
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .kb-grid {
+    grid-template-columns: 1fr;
+  }
+  .msg { max-width: 90%; }
+}
+
+/* ── Mobile (≤ 768px) ───────────────────── */
+@media (max-width: 768px) {
+  /* Sidebar becomes overlay */
+  .sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 280px;
+    min-width: 280px;
+    transform: translateX(-100%);
+    transition: transform var(--transition-normal);
+    box-shadow: var(--shadow-xl);
+    z-index: var(--z-overlay);
+  }
+  .sidebar.mobile-open {
+    transform: translateX(0);
+  }
+  .sidebar-overlay.show {
+    display: block;
+  }
+
+  /* Hamburger button */
+  .mobile-menu-btn {
+    display: flex !important;
+  }
+
+  /* Main takes full width */
+  .main-area {
+    width: 100%;
+  }
+
+  /* Messages */
+  .chat-messages {
+    padding: 16px;
+  }
+  .msg { max-width: 92%; }
+  .msg-content { font-size: .92em; }
+
+  /* Input */
+  .chat-input-area {
+    padding: 12px 16px;
+  }
+
+  /* Manage */
+  .manage-area {
+    padding: 20px 16px;
+  }
+  .manage-header {
+    flex-direction: column;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .stat-card {
+    padding: 14px 16px;
+    gap: 10px;
+  }
+  .stat-value { font-size: 1.3em; }
+  .stat-icon { width: 40px; height: 40px; font-size: 1.2em; }
+
+  /* Create KB form */
+  .create-kb-form {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .create-kb-form .btn { width: 100%; }
+
+  /* Doc table → cards on mobile */
+  .doc-table-wrap {
+    border: none;
+    background: transparent;
+  }
+  .doc-table thead { display: none; }
+  .doc-table tbody { display: flex; flex-direction: column; gap: 10px; }
+  .doc-table tr {
+    display: flex;
+    flex-wrap: wrap;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 12px;
+    gap: 6px;
+  }
+  .doc-table td {
+    display: block;
+    padding: 4px 0;
+    border: none;
+    font-size: .88em;
+  }
+  .doc-table td::before {
+    content: attr(data-label);
+    font-weight: 600;
+    font-size: .78em;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+    display: block;
+    margin-bottom: 2px;
+  }
+  .doc-table .col-checkbox { width: auto; order: -1; }
+  .doc-table .col-actions { width: auto; text-align: left; }
+
+  /* Login card */
+  .auth-card {
+    width: 90%;
+    padding: 28px 24px;
+  }
+}
+
+/* ── Small Phone (≤ 480px) ───────────────── */
+@media (max-width: 480px) {
+  .chat-messages { padding: 12px; gap: 14px; }
+  .msg { max-width: 95%; gap: 8px; }
+  .msg-avatar { width: 30px; height: 30px; font-size: .95em; }
+  .msg-content { padding: 10px 14px; font-size: .9em; }
+
+  .chat-input-row { gap: 8px; }
+  .chat-input-row textarea { padding: 10px 14px; }
+  .chat-input-row .btn-send { width: 42px; height: 42px; }
+
+  .stats-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stat-card { padding: 12px; gap: 8px; }
+  .stat-value { font-size: 1.2em; }
+  .stat-icon { width: 36px; height: 36px; }
+
+  .auth-card { width: 95%; padding: 24px 18px; }
+  .auth-card h2 { font-size: 1.3em; }
+
+  .modal { width: 95%; padding: 20px; }
+}
+
+/* ── Print / Large Screen Fine-tuning ────── */
+@media (min-width: 1600px) {
+  .msg { max-width: 65%; }
+  .kb-grid { grid-template-columns: repeat(3, 1fr); }
+  .stats-grid { grid-template-columns: repeat(4, 1fr); }
+}
