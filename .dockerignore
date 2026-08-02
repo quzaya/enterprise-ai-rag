@@ -1,0 +1,16 @@
+.git
+.venv
+venv
+__pycache__
+*.pyc
+.pytest_cache
+data
+*.db
+*.sqlite3
+test_*.db
+.env
+tests
+.workbuddy
+*.html
+.vscode
+.idea

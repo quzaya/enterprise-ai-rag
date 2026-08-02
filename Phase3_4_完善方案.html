@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phase 3+4 完善方案 — 文档解析管道 + 向量嵌入</title>
+<style>
+  :root {
+    --bg: #ffffff; --card-bg: #f8f9fa; --border: #e2e4e9;
+    --text: #1a1a2e; --text-secondary: #5f6b7a; --accent: #2563eb;
+    --danger: #dc2626; --success: #16a34a; --warning: #d97706;
+    --phase-done: #dbeafe; --phase-current: #fef3c7;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.7; padding: 40px 20px;
+    max-width: 960px; margin: 0 auto; }
+  h1 { font-size: 1.8em; margin-bottom: 8px; }
+  h2 { font-size: 1.35em; margin: 36px 0 16px; padding-bottom: 8px; border-bottom: 2px solid var(--border); }
+  h3 { font-size: 1.1em; margin: 24px 0 10px; color: var(--accent); }
+  .card { background: var(--card-bg); border: 1px solid var(--border);
+    border-radius: 10px; padding: 20px; margin: 16px 0; }
+  .timeline { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }
+  .phase { padding: 8px 16px; border-radius: 20px; font-size: 0.85em; font-weight: 600; }
+  .phase.done { background: var(--phase-done); color: #1e40af; }
+  .phase.current { background: var(--phase-current); color: #92400e; border: 2px solid var(--warning); }
+  .phase.future { background: #f1f5f9; color: #64748b; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.9em; }
+  th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { background: #f1f5f9; font-weight: 600; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.8em; font-weight: 600; }
+  .tag-new { background: #dbeafe; color: #1e40af; }
+  .tag-mod { background: #fef3c7; color: #92400e; }
+  .tag-dep { background: #fce7f3; color: #9d174d; }
+  code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+  pre { background: #1a1a2e; color: #e2e8f0; padding: 16px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.85em; line-height: 1.5; margin: 12px 0; }
+  .ref-card { background: #f0f9ff; border-left: 4px solid var(--accent); padding: 14px 18px;
+    margin: 10px 0; border-radius: 0 8px 8px 0; font-size: 0.9em; }
+  .ref-card strong { color: var(--accent); }
+  ul, ol { padding-left: 24px; margin: 8px 0; }
+  li { margin: 4px 0; }
+  .divider { border: none; border-top: 1px dashed var(--border); margin: 28px 0; }
+  .note { background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 14px 18px; margin: 12px 0; font-size: 0.9em; }
+  .flow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center;
+    padding: 20px; font-size: 0.85em; font-weight: 600; }
+  .flow-box { background: var(--card-bg); border: 2px solid var(--border); border-radius: 8px;
+    padding: 10px 16px; text-align: center; }
+  .flow-arrow { font-size: 1.2em; color: var(--accent); }
+</style>
+</head>
+<body>
+
+<h1>📋 Phase 3 + 4 完善方案</h1>
+<p style="color: var(--text-secondary);">文档解析管道 + 向量嵌入与 ChromaDB 集成</p>
+
+<hr class="divider">
+
+<h2>一、历史要求回顾</h2>
+
+<div class="timeline">
+  <span class="phase done">Phase 0 基础框架</span>
+  <span class="phase done">Phase 1 用户认证</span>
+  <span class="phase done">Phase 1b 配置管理</span>
+  <span class="phase done">Phase 2 多知识库模型</span>
+  <span class="phase current">→ Phase 3+4 文档+向量</span>
+  <span class="phase future">Phase 5 RAG 管道</span>
+  <span class="phase future">Phase 6 对话系统</span>
+  <span class="phase future">Phase 7 Docker 部署</span>
+</div>
+
+<table>
+<tr><th>日期</th><th>你的要求</th><th>完成情况</th></tr>
+<tr>
+  <td>08/01</td>
+  <td>分析代码找出 bug 并修复</td>
+  <td>✅ 修复 6 类 bug（字段名不一致、密码明文、email 缺失等）</td>
+</tr>
+<tr>
+  <td>08/01</td>
+  <td>生成完整学习路线</td>
+  <td>✅ 生成 8 个 Phase 的学习路线图 HTML 文档</td>
+</tr>
+<tr>
+  <td>08/01</td>
+  <td>检查 security 和 service 层</td>
+  <td>✅ 实现 bcrypt 密码哈希 + JWT 认证 + 登录接口 + /users/me</td>
+</tr>
+<tr>
+  <td>08/01</td>
+  <td>修复 /users/me 不能用</td>
+  <td>✅ login 接口支持表单+JSON 双格式（Swagger UI Authorize 兼容）</td>
+</tr>
+<tr>
+  <td>08/02</td>
+  <td>GitHub 搜索 + 整合方案 + 审批</td>
+  <td>✅ 调研 6 个项目，生成 7 阶段完善方案，Phase 1b 逐步实施完成</td>
+</tr>
+<tr>
+  <td>08/02</td>
+  <td>继续 Phase 2（多知识库）</td>
+  <td>✅ KnowledgeBase + Document 模型、12 个 API、数据隔离、级联删除</td>
+</tr>
+<tr>
+  <td>08/02</td>
+  <td>解释 __init__.py</td>
+  <td>✅ 包标记 + 统一导出</td>
+</tr>
+<tr style="background: #fef3c7;">
+  <td>08/02</td>
+  <td><strong>总结要求 + Phase 3+4 方案审批</strong></td>
+  <td>🔜 当前任务</td>
+</tr>
+</table>
+
+<hr class="divider">
+
+<h2>二、GitHub 调研结果</h2>
+
+<p>本次调研了 <strong>5 个</strong>与你的项目技术栈高度吻合的参考项目：</p>
+
+<div class="ref-card">
+  <strong>① Enterprise-RAG-pipeline</strong>（FallingRadiance）<br>
+  技术栈：LangChain + BGE-large-zh-v1.5 + FastAPI<br>
+  亮点：<strong>Docling 增强解析</strong>（表格/图片）、分层切块（Parent/Child）、异步入库任务队列、失败重试、知识库管理 Web UI
+</div>
+
+<div class="ref-card">
+  <strong>② NRS_vector</strong>（NOVA-NJU）<br>
+  技术栈：FastAPI + ChromaDB + BGE-small-zh-v1.5 + LangChain<br>
+  亮点：<strong>ChromaDB 持久化 + HNSW 索引</strong>、中文标点分割符（。！？；，）、Upsert 模式、子文档 ID 追踪
+</div>
+
+<div class="ref-card">
+  <strong>③ fastapi-rag</strong>（owuor91）<br>
+  技术栈：FastAPI + ChromaDB + sentence-transformers + LangChain<br>
+  亮点：Lifespan 事件加载模型、<code>document_processor.py</code> 统一文件上传处理、<code>/documents/upload</code> + <code>/query</code> 简洁 API
+</div>
+
+<div class="ref-card">
+  <strong>④ RAGMaster</strong>（vikast908）<br>
+  技术栈：FastAPI + React + ChromaDB + BM25 混合检索<br>
+  亮点：结构感知切块器（按标题树）、SSE 流式输出 + 引用溯源、HyDE 查询改写
+</div>
+
+<div class="ref-card">
+  <strong>⑤ NRS_vector + CSDN 教程</strong>（中文社区）<br>
+  技术栈：BGE + ChromaDB + RecursiveCharacterTextSplitter<br>
+  亮点：chunk_size=500, overlap=80（15-20%）、中文标点分割符优先、余弦相似度 + HNSW
+</div>
+
+<h3>共性最佳实践提炼</h3>
+
+<table>
+<tr><th>维度</th><th>5 个项目共同做法</th><th>本项目采纳</th></tr>
+<tr>
+  <td>文档解析</td>
+  <td>5/5 用 LangChain Loaders；1 个额外用 Docling</td>
+  <td>LangChain Loaders 为主 + Docling 可选增强</td>
+</tr>
+<tr>
+  <td>中文分块</td>
+  <td>4/5 用 RecursiveCharacterTextSplitter + 中文标点</td>
+  <td>✅ 采纳</td>
+</tr>
+<tr>
+  <td>分块参数</td>
+  <td>chunk=500~1000, overlap=10~20%</td>
+  <td>chunk=500, overlap=80</td>
+</tr>
+<tr>
+  <td>嵌入模型</td>
+  <td>4/5 用 BGE 中文模型</td>
+  <td>BAAI/bge-small-zh-v1.5</td>
+</tr>
+<tr>
+  <td>向量数据库</td>
+  <td>4/5 用 ChromaDB（持久化+HNSW）</td>
+  <td>✅ 采纳</td>
+</tr>
+<tr>
+  <td>模型加载</td>
+  <td>3/5 用 FastAPI Lifespan 事件</td>
+  <td>✅ 采纳</td>
+</tr>
+<tr>
+  <td>入库方式</td>
+  <td>3/5 支持异步后台任务</td>
+  <td>✅ 采纳（BackgroundTasks）</td>
+</tr>
+<tr>
+  <td>知识库隔离</td>
+  <td>3/5 每个知识库=独立 Collection</td>
+  <td>✅ 采纳</td>
+</tr>
+</table>
+
+<hr class="divider">
+
+<h2>三、Phase 3+4 为什么合并</h2>
+
+<div class="note">
+  <strong>⚠️ 依赖关系说明：</strong>Phase 4（向量嵌入）需要文档内容才能运行——文件上传后需要先解析出文本、再分块、再向量化、再存入 ChromaDB。这两步是一个紧密的流水线，分开实施会导致 Phase 4 没有真实数据可以测试。因此建议合并为一个阶段。
+</div>
+
+<div class="flow">
+  <div class="flow-box">📄 上传文件</div>
+  <span class="flow-arrow">→</span>
+  <div class="flow-box">📖 解析文本</div>
+  <span class="flow-arrow">→</span>
+  <div class="flow-box">✂️ 智能分块</div>
+  <span class="flow-arrow">→</span>
+  <div class="flow-box">🧮 向量嵌入</div>
+  <span class="flow-arrow">→</span>
+  <div class="flow-box">💾 ChromaDB</div>
+</div>
+
+<hr class="divider">
+
+<h2>四、详细实施方案</h2>
+
+<h3>4.1 新增文件清单</h3>
+
+<table>
+<tr><th>文件</th><th>说明</th><th>标签</th></tr>
+<tr><td><code>app/services/file_service.py</code></td><td>文件上传保存服务（验证类型/大小、存到 upload_dir）</td><td><span class="tag tag-new">新增</span></td></tr>
+<tr><td><code>app/services/document_parser.py</code></td><td>文档解析器（PDF→PyPDFLoader, Word→Docx2txt, MD→TextLoader）</td><td><span class="tag tag-new">新增</span></td></tr>
+<tr><td><code>app/services/chunking.py</code></td><td>智能分块器（RecursiveCharacterTextSplitter + 中文标点分割符）</td><td><span class="tag tag-new">新增</span></td></tr>
+<tr><td><code>app/services/embedding_service.py</code></td><td>嵌入服务（加载 BGE 模型、批量向量化、Lifespan 单例）</td><td><span class="tag tag-new">新增</span></td></tr>
+<tr><td><code>app/services/vector_store.py</code></td><td>向量库服务（ChromaDB 集合管理、按知识库隔离、增删查）</td><td><span class="tag tag-new">新增</span></td></tr>
+<tr><td><code>app/services/ingestion_service.py</code></td><td>入库编排服务（串联：解析→分块→嵌入→入库→更新状态）</td><td><span class="tag tag-new">新增</span></td></tr>
+<tr><td><code>app/api/documents.py</code></td><td>文档 API 路由（新增文件上传端点 + 后台入库）</td><td><span class="tag tag-mod">修改</span></td></tr>
+<tr><td><code>app/models/document.py</code></td><td>Document 模型（新增 file_path 的文件实际保存）</td><td><span class="tag tag-mod">修改</span></td></tr>
+<tr><td><code>app/core/config.py</code></td><td>配置（新增 UPLOAD_DIR、EMBEDDING_MODEL、CHROMA 等配置项）</td><td><span class="tag tag-mod">修改</span></td></tr>
+<tr><td><code>main.py</code></td><td>应用入口（Lifespan 加载嵌入模型 + 启动时 ChromaDB 连接）</td><td><span class="tag tag-mod">修改</span></td></tr>
+<tr><td><code>requirements.txt</code></td><td>依赖（langchain, chromadb, sentence-transformers, pypdf, docx2txt 等）</td><td><span class="tag tag-mod">修改</span></td></tr>
+</table>
+
+<h3>4.2 数据流架构</h3>
+
+<pre>
+POST /api/v1/knowledge-bases/{kb_id}/documents/upload
+  │
+  ▼
+file_service.save_upload()          ← 保存文件到 upload_dir，更新 Document 记录
+  │
+  ▼
+[BackgroundTasks 异步执行]
+  │
+  ▼
+document_parser.parse()             ← LangChain Loader 解析 PDF/Word/MD → 纯文本
+  │
+  ▼
+chunking.split_text()               ← RecursiveCharacterTextSplitter → List[str]
+  │
+  ▼
+embedding_service.embed_texts()     ← BGE 模型 → List[ndarray(512,)]
+  │
+  ▼
+vector_store.add_chunks()           ← ChromaDB collection_{kb_id}.add()
+  │
+  ▼
+更新 Document: status="completed", chunk_count=N
+</pre>
+
+<h3>4.3 核心设计决策</h3>
+
+<table>
+<tr><th>决策</th><th>方案</th><th>理由</th></tr>
+<tr>
+  <td>嵌入模型</td>
+  <td><code>BAAI/bge-small-zh-v1.5</code></td>
+  <td>中文效果优异、512 维（存储效率高）、仅 150MB、CPU 可跑</td>
+</tr>
+<tr>
+  <td>分块参数</td>
+  <td>chunk_size=500, overlap=80</td>
+  <td>5 个项目共识范围，overlap=16% 防止语义断裂</td>
+</tr>
+<tr>
+  <td>分割符优先级</td>
+  <td>段落 → 句子（。！？）→ 短语（；，）→ 字符</td>
+  <td>NRS_vector 验证的中文最佳实践</td>
+</tr>
+<tr>
+  <td>知识库隔离</td>
+  <td>每个 kb_id = 一个 ChromaDB Collection</td>
+  <td>数据物理隔离、独立删除、权限清晰</td>
+</tr>
+<tr>
+  <td>模型加载时机</td>
+  <td>FastAPI Lifespan 启动事件</td>
+  <td>服务启动时一次性加载，所有请求复用单例</td>
+</tr>
+<tr>
+  <td>入库方式</td>
+  <td>文件上传立即返回 + BackgroundTasks 异步处理</td>
+  <td>大文件解析（10-30s）不阻塞 API 响应</td>
+</tr>
+<tr>
+  <td>状态追踪</td>
+  <td>Document.status: uploaded→processing→completed/failed</td>
+  <td>前端可轮询查询入库进度</td>
+</tr>
+</table>
+
+<h3>4.4 新增/修改的 API 端点</h3>
+
+<table>
+<tr><th>方法</th><th>路径</th><th>说明</th></tr>
+<tr>
+  <td><span class="tag tag-mod">修改</span> POST</td>
+  <td><code>/api/v1/knowledge-bases/{kb_id}/documents</code></td>
+  <td>之前是 JSON 创建文档记录 → <strong>改为文件上传</strong>（multipart/form-data）</td>
+</tr>
+<tr>
+  <td><span class="tag tag-new">新增</span> POST</td>
+  <td><code>/api/v1/knowledge-bases/{kb_id}/documents/upload</code></td>
+  <td>上传文件 + 触发后台异步入库管道</td>
+</tr>
+</table>
+
+<p style="font-size:0.9em; color: var(--text-secondary);">
+  原有 CRUD 端点（GET/PUT/DELETE）保持不变，只是 POST 创建改为文件上传模式。
+</p>
+
+<hr class="divider">
+
+<h2>五、实施步骤（预估 7 步）</h2>
+
+<ol>
+  <li><strong>更新 config.py</strong>：新增 UPLOAD_DIR、EMBEDDING_MODEL、CHUNK_SIZE、CHROMA_PERSIST_DIR 等配置项</li>
+  <li><strong>安装新依赖</strong>：langchain、langchain-text-splitters、chromadb、sentence-transformers、pypdf、docx2txt</li>
+  <li><strong>创建 file_service.py</strong>：文件保存、类型校验（PDF/Word/MD/TXT）、大小限制</li>
+  <li><strong>创建 document_parser.py</strong>：三种 Loader 按扩展名分发，输出纯文本</li>
+  <li><strong>创建 chunking.py + embedding_service.py + vector_store.py</strong>：分块→嵌入→入库三件套</li>
+  <li><strong>创建 ingestion_service.py</strong>：编排上面四个服务，用 BackgroundTasks 异步执行</li>
+  <li><strong>修改 main.py + documents.py</strong>：Lifespan 加载模型、新增文件上传端点、端到端验证</li>
+</ol>
+
+<hr class="divider">
+
+<h2>六、关键代码示意</h2>
+
+<h3>6.1 嵌入模型加载（Lifespan 单例模式）</h3>
+<pre># app/services/embedding_service.py
+from sentence_transformers import SentenceTransformer
+
+_embedding_model = None
+
+def get_embedding_model() -> SentenceTransformer:
+    global _embedding_model
+    if _embedding_model is None:
+        _embedding_model = SentenceTransformer(
+            settings.EMBEDDING_MODEL,     # "BAAI/bge-small-zh-v1.5"
+            device="cpu"                   # 或 "cuda"
+        )
+    return _embedding_model
+
+# main.py 中在 lifespan 启动时预热
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    get_embedding_model()  # 启动时加载模型
+    yield</pre>
+
+<h3>6.2 中文智能分块</h3>
+<pre># app/services/chunking.py
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+
+splitter = RecursiveCharacterTextSplitter(
+    chunk_size=500,
+    chunk_overlap=80,
+    separators=["\n\n", "\n", "。", "！", "？", "；", "，", " ", ""],
+    keep_separator=True,   # 保留标点，保持语义完整
+)
+
+chunks = splitter.split_text(document_text)
+# → ["第一段内容...", "第二段内容...", ...]</pre>
+
+<h3>6.3 知识库隔离（每个 kb 独立 Collection）</h3>
+<pre># app/services/vector_store.py
+import chromadb
+from chromadb.config import Settings as ChromaSettings
+
+client = chromadb.PersistentClient(
+    path=settings.CHROMA_PERSIST_DIR,
+    settings=ChromaSettings(anonymized_telemetry=False)
+)
+
+def get_collection(kb_id: int):
+    return client.get_or_create_collection(
+        name=f"kb_{kb_id}",
+        metadata={"hnsw:space": "cosine"}   # 余弦相似度
+    )</pre>
+
+<h3>6.4 文件上传 → 异步入库完整流程</h3>
+<pre># app/api/documents.py
+from fastapi import UploadFile, BackgroundTasks
+
+@router.post("/knowledge-bases/{kb_id}/documents/upload")
+async def upload_document(
+    kb_id: int,
+    file: UploadFile,
+    background_tasks: BackgroundTasks,
+    current_user = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    # 1. 同步：保存文件 + 创建 Document 记录
+    doc = file_service.save_upload(db, kb_id, file, current_user.id)
+    
+    # 2. 异步：后台运行完整入库管道
+    background_tasks.add_task(
+        ingestion_service.ingest_document,
+        db, doc.id
+    )
+    
+    # 3. 立即返回（状态=processing）
+    return doc</pre>
+
+<hr class="divider">
+
+<h2>七、验证计划</h2>
+
+<p>实施完成后进行端到端验证（9 项）：</p>
+
+<ol>
+  <li>上传一个 PDF 文件 → 返回 200 + 文档记录</li>
+  <li>查文档状态 → "processing" → 几秒后变为 "completed"</li>
+  <li>chunk_count > 0（证明分块成功）</li>
+  <li>ChromaDB 目录中出现 <code>kb_{id}/</code> 持久化文件</li>
+  <li>上传 .docx 文件 → 正常解析</li>
+  <li>上传 .md 文件 → 正常解析</li>
+  <li>上传 .exe 文件 → 400 拒绝</li>
+  <li>未登录上传 → 401</li>
+  <li>知识库所有者隔离（用户 A 不能上传到用户 B 的知识库）</li>
+</ol>
+
+<hr class="divider">
+
+<div class="note">
+  <strong>📊 与当前代码的改动范围：</strong>新增 6 个文件、修改 5 个文件。核心逻辑都是全新模块，不影响现有 CRUD 功能。<br><br>
+  <strong>⏱️ 预计新增代码量：</strong>约 350-450 行（不含依赖安装）。<br><br>
+  <strong>🔧 新增依赖：</strong>langchain, langchain-text-splitters, chromadb, sentence-transformers, pypdf, docx2txt
+</div>
+
+</body>
+</html>

@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phase 6: RAG 质量评测系统 - 实施方案</title>
+<style>
+:root {
+  --bg: #f8fafc;
+  --card-bg: #ffffff;
+  --text: #1e293b;
+  --text-secondary: #64748b;
+  --border: #e2e8f0;
+  --accent: #4f46e5;
+  --accent-light: #eef2ff;
+  --success: #10b981;
+  --success-light: #ecfdf5;
+  --warning: #f59e0b;
+  --warning-light: #fffbeb;
+  --danger: #ef4444;
+  --danger-light: #fef2f2;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
+.container { max-width: 960px; margin: 0 auto; padding: 40px 24px; }
+
+.header { text-align: center; margin-bottom: 48px; }
+.header h1 { font-size: 2rem; color: var(--accent); margin-bottom: 8px; }
+.header .subtitle { color: var(--text-secondary); font-size: 1rem; }
+.header .badges { display: flex; gap: 8px; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
+.badge { padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 500; }
+.badge-accent { background: var(--accent-light); color: var(--accent); }
+.badge-success { background: var(--success-light); color: var(--success); }
+
+.section { margin-bottom: 40px; }
+.section-title { font-size: 1.25rem; font-weight: 600; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 2px solid var(--accent); display: flex; align-items: center; gap: 8px; }
+.section-title .num { background: var(--accent); color: white; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; }
+
+.ref-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.ref-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+.ref-card .name { font-weight: 600; color: var(--accent); margin-bottom: 4px; }
+.ref-card .stars { font-size: 0.85rem; color: var(--warning); margin-bottom: 6px; }
+.ref-card .takeaway { font-size: 0.85rem; color: var(--text-secondary); }
+
+.chart-container { background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; padding: 20px; }
+.flow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; padding: 16px 0; }
+.flow-step { background: var(--accent-light); border: 1px solid var(--accent); border-radius: 8px; padding: 10px 16px; font-size: 0.85rem; font-weight: 500; color: var(--accent); text-align: center; }
+.flow-arrow { color: var(--accent); font-size: 1.2rem; }
+
+.metric-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.metric-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; padding: 20px; }
+.metric-card .icon { font-size: 1.5rem; margin-bottom: 8px; }
+.metric-card .name { font-weight: 600; margin-bottom: 4px; }
+.metric-card .desc { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 8px; }
+.metric-card .range { font-size: 0.75rem; color: var(--accent); background: var(--accent-light); padding: 2px 8px; border-radius: 10px; display: inline-block; }
+.metric-card .target { font-size: 0.75rem; margin-top: 6px; color: var(--success); }
+.metric-card.green { border-left: 3px solid var(--success); }
+.metric-card.blue { border-left: 3px solid var(--accent); }
+.metric-card.amber { border-left: 3px solid var(--warning); }
+
+.file-tree { background: #1e293b; color: #e2e8f0; border-radius: 10px; padding: 20px; font-family: 'Fira Code', monospace; font-size: 0.8rem; line-height: 1.8; overflow-x: auto; }
+.file-tree .dir { color: #60a5fa; }
+.file-tree .file { color: #94a3b8; }
+.file-tree .new { color: #34d399; }
+.file-tree .mod { color: #fbbf24; }
+.file-tree .comment { color: #64748b; }
+
+.endpoint-table { width: 100%; border-collapse: collapse; }
+.endpoint-table th, .endpoint-table td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.85rem; }
+.endpoint-table th { background: var(--accent-light); color: var(--accent); font-weight: 600; }
+.method { padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
+.method.get { background: #dbeafe; color: #2563eb; }
+.method.post { background: #dcfce7; color: #16a34a; }
+.method.delete { background: #fef2f2; color: #dc2626; }
+
+.highlight-box { background: var(--accent-light); border: 1px solid var(--accent); border-radius: 10px; padding: 16px; margin: 16px 0; }
+.highlight-box .title { font-weight: 600; color: var(--accent); margin-bottom: 8px; }
+
+.note { background: var(--warning-light); border: 1px solid var(--warning); border-radius: 8px; padding: 12px 16px; font-size: 0.85rem; margin-top: 16px; }
+.note strong { color: #d97706; }
+
+.summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.summary-item { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px; text-align: center; }
+.summary-item .num { font-size: 1.5rem; font-weight: 700; color: var(--accent); }
+.summary-item .label { font-size: 0.75rem; color: var(--text-secondary); margin-top: 4px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="header">
+  <h1>📊 Phase 6: RAG 质量评测系统</h1>
+  <p class="subtitle">基于 RAGAS 框架的企业级 RAG 管道质量评估</p>
+  <div class="badges">
+    <span class="badge badge-accent">7 个参考项目</span>
+    <span class="badge badge-success">5 大核心指标</span>
+    <span class="badge badge-accent">7 后端 + 3 前端文件</span>
+  </div>
+</div>
+
+<!-- ═══════════ 调研总结 ═══════════ -->
+<div class="section">
+  <div class="section-title"><span class="num">1</span> GitHub 调研总结</div>
+  <p style="margin-bottom:16px;color:var(--text-secondary)">调研了 7 个 RAG 评测相关项目，按领域分为三类：</p>
+
+  <div class="ref-grid">
+    <div class="ref-card">
+      <div class="name">📐 RAGAS 官方</div>
+      <div class="stars">⭐ 7,000+ | vibrantlabsai/ragas</div>
+      <div class="takeaway"><strong>借鉴：</strong>行业标准指标定义。Faithfulness 检测幻觉、Context Precision 评估检索精度、Answer Relevancy 判断回答切题度。支持 LLM-as-Judge 自动打分 + 合成测试集生成。</div>
+    </div>
+    <div class="ref-card">
+      <div class="name">🇨🇳 KnowEval</div>
+      <div class="stars">⭐ 300+ | knowflow-ai/KnowEval</div>
+      <div class="takeaway"><strong>借鉴：</strong>中文化评测仪表盘。4 张统计卡片（进度/次数/数据集/耗时）+ 5 项指标雷达 + 任务状态分布。FLASK+RAGAS+SQLite 架构，数据集支持 JSON/CSV/Excel。</div>
+    </div>
+    <div class="ref-card">
+      <div class="name">🇨🇳 RAGEval 灵鉴</div>
+      <div class="stars">⭐ 200+ | Bone111/RAGEval</div>
+      <div class="takeaway"><strong>借鉴：</strong>双维度评测。精度评测（准确性/相关性/完整性）+ 性能评测（首Token延迟/吞吐量/并发）。AI 自动生成 Q&A 数据集。FastAPI + PostgreSQL + React。</div>
+    </div>
+    <div class="ref-card">
+      <div class="name">🔗 QuerySphere</div>
+      <div class="stars">⭐ 100+ | itobuztech/QuerySphere</div>
+      <div class="takeaway"><strong>借鉴：</strong>评测嵌入聊天流程。每个问答实时返回 RAGAS 分数（answer_relevancy, faithfulness, context_utilization），提供 /ragas/history 和 /ragas/statistics 端点。</div>
+    </div>
+    <div class="ref-card">
+      <div class="name">📈 Opik (Comet)</div>
+      <div class="stars">⭐ 3,000+ | comet-ml/opik</div>
+      <div class="takeaway"><strong>借鉴：</strong>生产级监控仪表盘。Trace 追踪 + 在线评估规则 + CI/CD 集成。40M+ traces/day 的设计规模。评测分数时间趋势图。</div>
+    </div>
+    <div class="ref-card">
+      <div class="name">🧪 Giskard</div>
+      <div class="stars">⭐ 4,000+ | Giskard-AI/giskard</div>
+      <div class="takeaway"><strong>借鉴：</strong>组件级诊断。分别评测 Retriever 和 Generator，定位薄弱环节。RAGET 工具自动生成测试题。漏洞扫描（幻觉/有害内容/注入）。</div>
+    </div>
+    <div class="ref-card">
+      <div class="name">📚 RAG Eval Platform</div>
+      <div class="stars">⭐ 50+ | shivamgupta22</div>
+      <div class="takeaway"><strong>借鉴：</strong>Recall@k + MRR 检索质量指标。FAISS + Streamlit 监控面板。Docker 部署 + CI/CD。评测优先的设计理念。</div>
+    </div>
+  </div>
+
+  <div class="highlight-box" style="margin-top:20px">
+    <div class="title">💡 关键发现</div>
+    <p style="font-size:0.9rem">
+      <strong>所有高星项目都用了 RAGAS</strong> — 它是 RAG 评测的行业标准。我们采用 "RAGAS 指标 + FastAPI 评测端点 + 前端仪表盘" 的三层架构。<br>
+      <strong>中文化项目（KnowEval/RAGEval）</strong> 额外加入了"AI 合成数据集生成"和"性能评测"维度，这对企业场景很重要。
+    </p>
+  </div>
+</div>
+
+<!-- ═══════════ 实施方案 ═══════════ -->
+<div class="section">
+  <div class="section-title"><span class="num">2</span> 实施方案</div>
+
+  <div class="chart-container">
+    <h4 style="margin-bottom:12px;font-size:0.9rem;color:var(--text-secondary)">评测数据流</h4>
+    <div class="flow">
+      <div class="flow-step">📝 创建数据集<br><small>手动JSON 或 AI生成</small></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step">🔍 逐题 RAG 检索<br><small>embed → ChromaDB.search</small></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step">🤖 LLM 生成答案<br><small>DeepSeek + retrieved contexts</small></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step">📏 RAGAS 指标计算<br><small>Faithfulness, Relevancy, Precision…</small></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step">📊 聚合报告<br><small>总分 + 按题目明细 + 趋势</small></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ 核心指标 ═══════════ -->
+<div class="section">
+  <div class="section-title"><span class="num">3</span> 5 大核心评测指标</div>
+
+  <div class="metric-grid">
+    <div class="metric-card blue">
+      <div class="icon">🎯</div>
+      <div class="name">Faithfulness 忠实度</div>
+      <div class="desc">答案是否完全基于检索到的上下文？检测"幻觉"</div>
+      <span class="range">0.0 ~ 1.0</span>
+      <div class="target">✅ 目标: > 0.80</div>
+    </div>
+    <div class="metric-card blue">
+      <div class="icon">📌</div>
+      <div class="name">Answer Relevancy 答案相关性</div>
+      <div class="desc">回答是否切题？离题或答非所问会扣分</div>
+      <span class="range">0.0 ~ 1.0</span>
+      <div class="target">✅ 目标: > 0.80</div>
+    </div>
+    <div class="metric-card green">
+      <div class="icon">🔍</div>
+      <div class="name">Context Precision 上下文精度</div>
+      <div class="desc">检索到的文档中有多少是真正相关的？</div>
+      <span class="range">0.0 ~ 1.0</span>
+      <div class="target">✅ 目标: > 0.70</div>
+    </div>
+    <div class="metric-card green">
+      <div class="icon">📋</div>
+      <div class="name">Context Recall 上下文召回率</div>
+      <div class="desc">需要的文档是否都被检索到了？</div>
+      <span class="range">0.0 ~ 1.0</span>
+      <div class="target">⚠️ 需要参考标准答案</div>
+    </div>
+    <div class="metric-card amber">
+      <div class="icon">⚡</div>
+      <div class="name">Answer Correctness 答案正确性</div>
+      <div class="desc">答案的事实准确度 + 语义相似度</div>
+      <span class="range">0.0 ~ 1.0</span>
+      <div class="target">⚠️ 需要参考标准答案</div>
+    </div>
+  </div>
+
+  <p style="font-size:0.85rem;color:var(--text-secondary);margin-top:16px">
+    <strong>核心指标（无需 ground_truth）：</strong>Faithfulness、Answer Relevancy、Context Precision — 这 3 个指标可以零人工标注运行。<br>
+    <strong>增强指标（需 ground_truth）：</strong>Context Recall、Answer Correctness — 需要提供标准答案才能计算。
+  </p>
+</div>
+
+<!-- ═══════════ 文件清单 ═══════════ -->
+<div class="section">
+  <div class="section-title"><span class="num">4</span> 文件变更清单（10 个文件）</div>
+
+  <div class="file-tree">
+    <span class="comment"># ─── 后端新增 7 个文件 ───</span><br>
+    <span class="dir">app/</span><br>
+    <span class="dir">├── models/</span><br>
+    <span class="dir">│   └──</span> <span class="new">evaluation.py</span>    <span class="comment"># EvaluationTask, EvaluationDataset, EvaluationResult 三张表</span><br>
+    <span class="dir">├── schemas/</span><br>
+    <span class="dir">│   └──</span> <span class="new">evaluation.py</span>    <span class="comment"># Pydantic 请求/响应模型</span><br>
+    <span class="dir">├── services/</span><br>
+    <span class="dir">│   └──</span> <span class="new">evaluation_service.py</span>  <span class="comment"># 评测业务逻辑：执行 RAG → 调用 RAGAS → 聚合结果</span><br>
+    <span class="dir">├── api/</span><br>
+    <span class="dir">│   └──</span> <span class="new">evaluation.py</span>    <span class="comment"># 评测 API 端点（10 个端点）</span><br>
+    <span class="dir">├── rag/</span><br>
+    <span class="dir">│   ├──</span> <span class="new">evaluator.py</span>      <span class="comment"># RAGAS 集成：指标计算引擎</span><br>
+    <span class="dir">│   └──</span> <span class="new">dataset_generator.py</span> <span class="comment"># AI 合成数据集生成（从知识库文档生成问答对）</span><br>
+    <br><br>
+    <span class="comment"># ─── 后端修改 3 个文件 ───</span><br>
+    <span class="mod">app/models/__init__.py</span>     <span class="comment"># 导入 Evaluation 模型</span><br>
+    <span class="mod">main.py</span>                   <span class="comment"># 挂载 evaluation_router</span><br>
+    <span class="mod">requirements.txt</span>          <span class="comment"># 新增 ragas, datasets</span><br>
+    <br><br>
+    <span class="comment"># ─── 前端新增 3 个文件 ───</span><br>
+    <span class="dir">static/js/</span><br>
+    <span class="dir">└──</span> <span class="new">evaluation.js</span>       <span class="comment"># 评测页面 JS 逻辑</span><br>
+    <span class="dir">static/css/</span><br>
+    <span class="dir">└──</span> <span class="new">evaluation.css</span>      <span class="comment"># 评测仪表盘样式</span><br>
+    <br><br>
+    <span class="comment"># ─── 前端修改 1 个文件 ───</span><br>
+    <span class="mod">static/index.html</span>         <span class="comment"># 新增评测页面 + 导航</span><br>
+    <span class="mod">static/js/router.js</span>       <span class="comment"># 添加评测页面路由</span>
+  </div>
+</div>
+
+<!-- ═══════════ API 设计 ═══════════ -->
+<div class="section">
+  <div class="section-title"><span class="num">5</span> API 端点设计（10 个端点）</div>
+
+  <table class="endpoint-table">
+    <thead>
+      <tr><th>方法</th><th>路径</th><th>说明</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="method post">POST</span></td>
+        <td>/api/v1/eval/kb/{kb_id}/datasets</td>
+        <td>创建数据集 — 手动上传 JSON 或 AI 自动生成</td>
+      </tr>
+      <tr>
+        <td><span class="method get">GET</span></td>
+        <td>/api/v1/eval/kb/{kb_id}/datasets</td>
+        <td>列出知识库下所有数据集</td>
+      </tr>
+      <tr>
+        <td><span class="method get">GET</span></td>
+        <td>/api/v1/eval/datasets/{id}</td>
+        <td>获取数据集详情（含所有问答对）</td>
+      </tr>
+      <tr>
+        <td><span class="method delete">DELETE</span></td>
+        <td>/api/v1/eval/datasets/{id}</td>
+        <td>删除数据集</td>
+      </tr>
+      <tr>
+        <td><span class="method post">POST</span></td>
+        <td>/api/v1/eval/kb/{kb_id}/run</td>
+        <td>运行评测 — 对数据集执行 RAGAS 评测</td>
+      </tr>
+      <tr>
+        <td><span class="method get">GET</span></td>
+        <td>/api/v1/eval/tasks/{id}</td>
+        <td>获取评测任务状态 + 结果</td>
+      </tr>
+      <tr>
+        <td><span class="method get">GET</span></td>
+        <td>/api/v1/eval/kb/{kb_id}/tasks</td>
+        <td>列出知识库的历史评测任务</td>
+      </tr>
+      <tr>
+        <td><span class="method get">GET</span></td>
+        <td>/api/v1/eval/tasks/{id}/report</td>
+        <td>获取评测报告（聚合指标 + 逐题明细）</td>
+      </tr>
+      <tr>
+        <td><span class="method get">GET</span></td>
+        <td>/api/v1/eval/kb/{kb_id}/dashboard</td>
+        <td>评测仪表盘数据（最新分数 + 趋势变化）</td>
+      </tr>
+      <tr>
+        <td><span class="method delete">DELETE</span></td>
+        <td>/api/v1/eval/tasks/{id}</td>
+        <td>删除评测任务及结果</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ═══════════ 前端设计 ═══════════ -->
+<div class="section">
+  <div class="section-title"><span class="num">6</span> 前端评测页面设计</div>
+
+  <p style="margin-bottom:16px;color:var(--text-secondary)">在现有的登录/聊天/管理三页基础上，新增第 4 个页面：</p>
+
+  <div class="chart-container" style="margin-bottom:16px">
+    <h4 style="margin-bottom:12px;font-size:0.9rem;color:var(--text-secondary)">仪表盘布局（3 区域）</h4>
+    <table style="width:100%;font-size:0.85rem">
+      <tr>
+        <td style="width:50%;padding:8px;vertical-align:top">
+          <div style="background:var(--accent-light);border-radius:8px;padding:12px;margin-bottom:8px">
+            <strong>📊 指标概览区</strong><br>
+            <span style="color:var(--text-secondary)">4 张统计卡片：</span><br>
+            • 综合评分（加权平均）<br>
+            • Faithfulness 得分<br>
+            • Context Precision 得分<br>
+            • Answer Relevancy 得分<br>
+            <span style="font-size:0.75rem;color:var(--success)">▲ 二次评测时对比显示趋势变化</span>
+          </div>
+        </td>
+        <td style="width:50%;padding:8px;vertical-align:top">
+          <div style="background:var(--success-light);border-radius:8px;padding:12px;margin-bottom:8px">
+            <strong>📋 数据集管理区</strong><br>
+            <span style="color:var(--text-secondary)">两种创建方式：</span><br>
+            • 手动输入 JSON（问题列表）<br>
+            • 🤖 AI 自动生成（从 KB 文档）<br>
+            <span style="font-size:0.75rem;color:var(--text-secondary)">数据集列表 + 删除</span>
+          </div>
+        </td>
+      </tr>
+      <tr>
+        <td colspan="2" style="padding:8px;vertical-align:top">
+          <div style="background:var(--warning-light);border-radius:8px;padding:12px">
+            <strong>📝 评测结果区</strong><br>
+            <span style="color:var(--text-secondary)">表格视图：</span><br>
+            • 逐题显示问题、答案、各指标分数<br>
+            • 低分项红色高亮（分数 &lt; 0.5）<br>
+            • 点击展开查看检索上下文<br>
+            • 支持导出 JSON 报告<br>
+            <span style="font-size:0.75rem;color:var(--text-secondary)">历史评测任务列表 + 切换查看</span>
+          </div>
+        </td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════ 数据模型 ═══════════ -->
+<div class="section">
+  <div class="section-title"><span class="num">7</span> 数据模型设计</div>
+
+  <div class="file-tree">
+    <span class="comment"># EvaluationDataset — 评测数据集</span><br>
+    <span class="file">class EvaluationDataset(Base):</span><br>
+    <span class="file">    id: int (PK)</span><br>
+    <span class="file">    kb_id: int (FK → knowledge_bases)</span><br>
+    <span class="file">    user_id: int (FK → users)</span><br>
+    <span class="file">    name: str               </span><span class="comment"># 数据集名称</span><br>
+    <span class="file">    source: str             </span><span class="comment"># "manual" | "ai_generated"</span><br>
+    <span class="file">    items: JSON              </span><span class="comment"># [{question, ground_truth?, contexts?}, ...]</span><br>
+    <span class="file">    item_count: int          </span><span class="comment"># 问答对数量</span><br>
+    <span class="file">    created_at: datetime</span><br>
+    <br>
+    <span class="comment"># EvaluationTask — 评测任务</span><br>
+    <span class="file">class EvaluationTask(Base):</span><br>
+    <span class="file">    id: int (PK)</span><br>
+    <span class="file">    kb_id: int (FK → knowledge_bases)</span><br>
+    <span class="file">    user_id: int (FK → users)</span><br>
+    <span class="file">    dataset_id: int (FK → evaluation_datasets)</span><br>
+    <span class="file">    status: str             </span><span class="comment"># "pending" | "running" | "completed" | "failed"</span><br>
+    <span class="file">    progress: int           </span><span class="comment"># 已完成题目数</span><br>
+    <span class="file">    total_items: int        </span><span class="comment"># 总题目数</span><br>
+    <span class="file">    avg_faithfulness: float  </span><span class="comment"># 聚合指标</span><br>
+    <span class="file">    avg_answer_relevancy: float</span><br>
+    <span class="file">    avg_context_precision: float</span><br>
+    <span class="file">    avg_context_recall: float</span><br>
+    <span class="file">    avg_answer_correctness: float</span><br>
+    <span class="file">    overall_score: float    </span><span class="comment"># 综合加权评分</span><br>
+    <span class="file">    duration_seconds: float  </span><span class="comment"># 评测耗时</span><br>
+    <span class="file">    created_at: datetime</span><br>
+    <br>
+    <span class="comment"># EvaluationResult — 逐题结果</span><br>
+    <span class="file">class EvaluationResult(Base):</span><br>
+    <span class="file">    id: int (PK)</span><br>
+    <span class="file">    task_id: int (FK → evaluation_tasks)</span><br>
+    <span class="file">    question: str</span><br>
+    <span class="file">    answer: str              </span><span class="comment"># LLM 生成的答案</span><br>
+    <span class="file">    contexts: JSON           </span><span class="comment"># 检索到的上下文列表</span><br>
+    <span class="file">    ground_truth: str?       </span><span class="comment"># 参考答案（可选）</span><br>
+    <span class="file">    faithfulness: float?</span><br>
+    <span class="file">    answer_relevancy: float?</span><br>
+    <span class="file">    context_precision: float?</span><br>
+    <span class="file">    context_recall: float?</span><br>
+    <span class="file">    answer_correctness: float?</span>
+  </div>
+</div>
+
+<!-- ═══════════ 核心技术决策 ═══════════ -->
+<div class="section">
+  <div class="section-title"><span class="num">8</span> 关键技术决策</div>
+
+  <table style="width:100%;font-size:0.85rem">
+    <tr style="border-bottom:1px solid var(--border)">
+      <td style="padding:8px;font-weight:600;white-space:nowrap;color:var(--accent)">评判 LLM</td>
+      <td style="padding:8px">使用项目现有的 <strong>DeepSeek</strong> 作为 RAGAS 裁判模型（和聊天 LLM 一致，但用不同 temperature=0）</td>
+    </tr>
+    <tr style="border-bottom:1px solid var(--border)">
+      <td style="padding:8px;font-weight:600;white-space:nowrap;color:var(--accent)">嵌入模型</td>
+      <td style="padding:8px">复用现有的 <strong>BGE-small-zh-v1.5</strong> 进行检索阶段的向量化</td>
+    </tr>
+    <tr style="border-bottom:1px solid var(--border)">
+      <td style="padding:8px;font-weight:600;white-space:nowrap;color:var(--accent)">数据集格式</td>
+      <td style="padding:8px">JSON 字段存储 — 问答对存为 JSON 数组，兼容 RAGAS Dataset 格式转换</td>
+    </tr>
+    <tr style="border-bottom:1px solid var(--border)">
+      <td style="padding:8px;font-weight:600;white-space:nowrap;color:var(--accent)">评测策略</td>
+      <td style="padding:8px"><strong>逐题串行</strong> — 每道题独立执行"检索→生成→评分"流程，避免并发 LLM 调用超限</td>
+    </tr>
+    <tr style="border-bottom:1px solid var(--border)">
+      <td style="padding:8px;font-weight:600;white-space:nowrap;color:var(--accent)">综合评分</td>
+      <td style="padding:8px">加权平均 = 0.3×Faithfulness + 0.25×Relevancy + 0.25×Precision + 0.1×Recall + 0.1×Correctness。缺 ground_truth 时等比例放大前三项。</td>
+    </tr>
+    <tr>
+      <td style="padding:8px;font-weight:600;white-space:nowrap;color:var(--accent)">AI 数据集</td>
+      <td style="padding:8px">调用 DeepSeek 从知识库文档中生成 5~20 个不同难度的问答对，可选附带 ground_truth</td>
+    </tr>
+  </table>
+</div>
+
+<!-- ═══════════ 总结 ═══════════ -->
+<div class="section">
+  <div class="section-title"><span class="num">9</span> 实施总结</div>
+
+  <div class="summary-grid">
+    <div class="summary-item"><div class="num">10</div><div class="label">文件变更</div></div>
+    <div class="summary-item"><div class="num">10</div><div class="label">API 端点</div></div>
+    <div class="summary-item"><div class="num">5</div><div class="label">核心指标</div></div>
+    <div class="summary-item"><div class="num">3</div><div class="label">数据表</div></div>
+  </div>
+
+  <div class="note">
+    <strong>⚠️ 前置条件</strong><br>
+    • DeepSeek API Key 已配置（.env 中的 LLM_API_KEY）— 评测需要 LLM 作为裁判<br>
+    • 知识库中需有已入库的文档 — 评测需要检索上下文<br>
+    • RAGAS 依赖：<code>pip install ragas datasets</code>（~1GB，含 numpy/pandas 依赖）<br>
+    • 第一次 RAGAS 运行会从 HuggingFace 下载评估 prompt 模板（~几MB）
+  </div>
+
+  <div class="highlight-box" style="margin-top:16px">
+    <div class="title">📋 评测结果示例</div>
+    <pre style="font-size:0.8rem;line-height:1.6;margin-top:8px;color:var(--text)">
+{
+  "task_id": 5,
+  "overall_score": 0.82,
+  "metrics": {
+    "avg_faithfulness": 0.91,        ← ✅ 优秀
+    "avg_answer_relevancy": 0.78,    ← ⚠️ 需改进
+    "avg_context_precision": 0.85,   ← ✅ 良好
+    "avg_context_recall": 0.72,      ← ⚠️ 检索漏掉了一些内容
+    "avg_answer_correctness": 0.80
+  },
+  "per_item": [
+    {
+      "question": "公司的年假政策是什么？",
+      "answer": "根据员工手册，正式员工每年享有...",
+      "faithfulness": 0.95,
+      "answer_relevancy": 0.88,
+      ...
+    }
+  ],
+  "interpretation": {
+    "strength": "答案忠实度高(0.91)，很少产生幻觉",
+    "weakness": "答案相关性偏低(0.78)，建议优化 system prompt",
+    "suggestion": "提高 context_precision 可尝试：增加 top_k、加入 reranker"
+  }
+}</pre>
+  </div>
+</div>
+
+<div style="text-align:center;padding:40px 0 20px;color:var(--text-secondary);font-size:0.85rem">
+  <p>确认方案后回复"可以"或"开始"，我将按照：</p>
+  <p style="font-weight:600;color:var(--accent)">数据模型 → 评测引擎 → API → 前端 → 测试</p>
+  <p>的顺序逐步实施。</p>
+</div>
+
+</div>
+</body>
+</html>

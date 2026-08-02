@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enterprise AI RAG — 完整学习路线图</title>
+<style>
+  :root {
+    --bg: #fff;
+    --text: #2C2C2A;
+    --text-secondary: #5F5E5A;
+    --border: #D3D1C7;
+    --accent: #534AB7;
+    --accent-light: #EEEDFE;
+    --green: #0F6E56;
+    --green-light: #E1F5EE;
+    --amber: #BA7517;
+    --amber-light: #FAEEDA;
+    --red: #A32D2D;
+    --red-light: #FCEBEB;
+    --blue: #185FA5;
+    --blue-light: #E6F1FB;
+    --sidebar-width: 260px;
+    --max-content: 900px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    font-size: 15px; line-height: 1.7; color: var(--text); background: var(--bg);
+    display: flex; min-height: 100vh;
+  }
+
+  .sidebar {
+    width: var(--sidebar-width); position: fixed; top: 0; left: 0; height: 100vh;
+    background: #FAFAF8; border-right: 1px solid var(--border); overflow-y: auto;
+    padding: 32px 24px; z-index: 10;
+  }
+  .sidebar h2 { font-size: 15px; font-weight: 600; color: var(--accent); margin-bottom: 20px; }
+  .sidebar a { display: block; font-size: 13px; color: var(--text-secondary); text-decoration: none; padding: 6px 0; border-left: 2px solid transparent; padding-left: 12px; transition: all 0.15s; }
+  .sidebar a:hover, .sidebar a.active { color: var(--accent); border-left-color: var(--accent); }
+  .sidebar .phase-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: #888780; margin: 16px 0 6px; padding-left: 12px; }
+
+  .main { margin-left: var(--sidebar-width); padding: 48px 64px; max-width: var(--max-content); width: 100%; }
+  h1 { font-size: 28px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+  .subtitle { font-size: 15px; color: var(--text-secondary); margin-bottom: 36px; }
+
+  .card { border: 1px solid var(--border); border-radius: 12px; padding: 28px 32px; margin-bottom: 24px; }
+  .card.warn { border-color: #F5C4B3; background: #FFFBFA; }
+  h2 { font-size: 20px; font-weight: 600; margin-bottom: 12px; }
+  h3 { font-size: 17px; font-weight: 600; margin: 24px 0 10px; color: var(--accent); }
+  h4 { font-size: 15px; font-weight: 600; margin: 16px 0 8px; }
+
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+  .badge-done { background: var(--green-light); color: var(--green); }
+  .badge-next { background: var(--amber-light); color: var(--amber); }
+  .badge-future { background: var(--blue-light); color: var(--blue); }
+  .badge-warn { background: var(--red-light); color: var(--red); }
+
+  .progress-bar { height: 8px; background: #E1F5EE; border-radius: 4px; margin: 8px 0 16px; overflow: hidden; }
+  .progress-bar .fill { height: 100%; background: var(--green); border-radius: 4px; transition: width 0.3s; }
+
+  pre { background: #F5F5F2; border: 1px solid var(--border); border-radius: 8px; padding: 16px 20px; overflow-x: auto; font-size: 13px; line-height: 1.6; margin: 12px 0; }
+  code { font-family: "SF Mono", "JetBrains Mono", "Consolas", monospace; font-size: 13px; }
+  pre code { background: none; border: none; padding: 0; }
+
+  .phase-header { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .phase-num { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; color: #fff; background: var(--accent); flex-shrink: 0; }
+  .phase-num.done { background: var(--green); }
+  .phase-num.next { background: var(--amber); }
+
+  .checklist { list-style: none; padding: 0; }
+  .checklist li { padding: 4px 0; padding-left: 24px; position: relative; }
+  .checklist li::before { content: "☐"; position: absolute; left: 0; color: var(--text-secondary); }
+  .checklist li.done::before { content: "☑"; color: var(--green); }
+
+  .file-tree { font-size: 13px; font-family: "SF Mono", "JetBrains Mono", "Consolas", monospace; color: var(--text-secondary); line-height: 1.9; margin: 8px 0; padding: 12px 16px; background: #FAFAF8; border-radius: 8px; border: 1px solid var(--border); }
+  .file-tree .dir { color: var(--accent); }
+  .file-tree .new { color: var(--green); }
+  .file-tree .exist { color: var(--text-secondary); }
+
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+  th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); font-size: 13px; }
+  th { background: #FAFAF8; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.3px; color: var(--text-secondary); }
+  tr:hover { background: #FAFAF8; }
+
+  .tip { border-left: 3px solid var(--blue); background: var(--blue-light); padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 12px 0; font-size: 14px; }
+  .tip strong { color: var(--blue); }
+
+  .phase-section { margin-bottom: 48px; padding-bottom: 32px; border-bottom: 1px solid var(--border); }
+  .phase-section:last-child { border-bottom: none; }
+
+  @media (max-width: 900px) {
+    .sidebar { display: none; }
+    .main { margin-left: 0; padding: 24px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="sidebar">
+  <h2>AI 企业知识库<br>学习路线</h2>
+  <a href="#status">当前进度</a>
+  <a href="#overview">目标架构</a>
+
+  <div class="phase-label">已完成的阶段</div>
+  <a href="#phase0">Phase 0: 基础框架</a>
+
+  <div class="phase-label">待学习的阶段</div>
+  <a href="#phase1">Phase 1: 用户认证</a>
+  <a href="#phase2">Phase 2: 多知识库</a>
+  <a href="#phase3">Phase 3: 文档管理</a>
+  <a href="#phase4">Phase 4: 向量嵌入</a>
+  <a href="#phase5">Phase 5: RAG 管道</a>
+  <a href="#phase6">Phase 6: 聊天系统</a>
+  <a href="#phase7">Phase 7: 前端界面</a>
+  <a href="#phase8">Phase 8: 部署上线</a>
+
+  <div class="phase-label">参考</div>
+  <a href="#structure">最终项目结构</a>
+  <a href="#resources">学习资源</a>
+</nav>
+
+<div class="main">
+
+<h1>AI 企业知识库 — 完整学习路线图</h1>
+<p class="subtitle">从零基础到上线部署，基于你当前项目的个性化进阶指南</p>
+
+<!-- ============ 当前进度 ============ -->
+<div class="card" id="status">
+  <div class="phase-header">
+    <span class="phase-num done">P0</span>
+    <h2 style="margin:0">当前进度：Phase 0 基础框架 <span class="badge badge-done">已完成 ~25%</span></h2>
+  </div>
+  <div class="progress-bar"><div class="fill" style="width:25%"></div></div>
+
+  <h4>你已经掌握的知识：</h4>
+  <ul class="checklist">
+    <li class="done">FastAPI 路由、依赖注入、请求参数解析</li>
+    <li class="done">SQLAlchemy ORM：模型定义、Session 管理、CRUD 操作</li>
+    <li class="done">Pydantic Schema：请求/响应校验、from_attributes</li>
+    <li class="done">Alembic 数据库迁移（创建表、升级、降级）</li>
+    <li class="done">分层架构：API 层 → Service 层 → Model 层</li>
+    <li class="done">SQLite 数据库操作</li>
+  </ul>
+
+  <h4 style="margin-top:16px">当前项目的技术栈：</h4>
+  <table>
+    <tr><th>层级</th><th>技术</th><th>当前状态</th></tr>
+    <tr><td>Web 框架</td><td>FastAPI</td><td>✅ 已搭建，用户 CRUD 完成</td></tr>
+    <tr><td>数据库 ORM</td><td>SQLAlchemy + SQLite</td><td>✅ User 模型 +迁移完成</td></tr>
+    <tr><td>数据校验</td><td>Pydantic</td><td>✅ UserCreate/Response/Login</td></tr>
+    <tr><td>迁移工具</td><td>Alembic</td><td>✅ 已生成 Initial Migration</td></tr>
+    <tr><td>用户认证</td><td>无</td><td>🔴 未实现</td></tr>
+    <tr><td>文档处理</td><td>无</td><td>🔴 未实现</td></tr>
+    <tr><td>向量搜索</td><td>无</td><td>🔴 未实现</td></tr>
+    <tr><td>AI 对话</td><td>无</td><td>🔴 未实现</td></tr>
+    <tr><td>容器化</td><td>无</td><td>🔴 未实现</td></tr>
+  </table>
+</div>
+
+<!-- ============ 目标架构 ============ -->
+<div class="card" id="overview">
+  <h2>目标架构总览</h2>
+  <p style="color:var(--text-secondary)">下图展示整个项目的最终技术架构，标注了你当前位置：</p>
+
+  <svg viewBox="0 0 680 480" width="100%" role="img" style="margin:16px 0">
+    <defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="#888780" stroke-width="1.2" stroke-linecap="round"/>
+      </marker>
+    </defs>
+
+    <rect x="40" y="10" width="600" height="460" rx="16" fill="#FAFAF8" stroke="#D3D1C7" stroke-width="0.5"/>
+
+    <!-- Frontend -->
+    <rect x="60" y="30" width="160" height="44" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+    <text x="140" y="56" text-anchor="middle" font-size="13" font-weight="500" fill="#185FA5" font-family="sans-serif">Web 前端 (Vue/React)</text>
+
+    <!-- Arrow -->
+    <path d="M140 74 L140 110" fill="none" stroke="#888780" stroke-width="1" marker-end="url(#arr)"/>
+
+    <!-- API Gateway -->
+    <rect x="60" y="114" width="160" height="44" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.5"/>
+    <text x="140" y="131" text-anchor="middle" font-size="11" font-weight="500" fill="#534AB7" font-family="sans-serif">FastAPI REST API</text>
+    <text x="140" y="147" text-anchor="middle" font-size="10" fill="#888780" font-family="sans-serif">JWT Auth Middleware</text>
+
+    <!-- Arrow -->
+    <path d="M220 136 L270 136" fill="none" stroke="#888780" stroke-width="1" marker-end="url(#arr)"/>
+
+    <!-- Business Logic -->
+    <rect x="275" y="114" width="180" height="44" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.5"/>
+    <text x="365" y="141" text-anchor="middle" font-size="12" font-weight="500" fill="#0F6E56" font-family="sans-serif">Service 层 (业务逻辑)</text>
+
+    <!-- Arrows to components -->
+    <path d="M365 158 L365 210" fill="none" stroke="#888780" stroke-width="1" marker-end="url(#arr)"/>
+    <path d="M365 158 L180 210" fill="none" stroke="#888780" stroke-width="1" marker-end="url(#arr)"/>
+    <path d="M365 158 L500 210" fill="none" stroke="#888780" stroke-width="1" marker-end="url(#arr)"/>
+
+    <!-- RAG Pipeline -->
+    <rect x="420" y="214" width="200" height="90" rx="8" fill="#FAEEDA" stroke="#BA7517" stroke-width="0.5"/>
+    <text x="520" y="236" text-anchor="middle" font-size="12" font-weight="500" fill="#BA7517" font-family="sans-serif">RAG 引擎</text>
+    <text x="520" y="256" text-anchor="middle" font-size="11" fill="#5F5E5A" font-family="sans-serif">文档解析 → 分块 (Chunking)</text>
+    <text x="520" y="274" text-anchor="middle" font-size="11" fill="#5F5E5A" font-family="sans-serif">Embedding → 向量检索</text>
+    <text x="520" y="292" text-anchor="middle" font-size="11" fill="#5F5E5A" font-family="sans-serif">LLM 调用 → 融合回答</text>
+
+    <!-- File Storage -->
+    <rect x="60" y="214" width="160" height="60" rx="8" fill="#F1EFE8" stroke="#888780" stroke-width="0.5"/>
+    <text x="140" y="236" text-anchor="middle" font-size="12" font-weight="500" fill="#5F5E5A" font-family="sans-serif">文件存储</text>
+    <text x="140" y="256" text-anchor="middle" font-size="11" fill="#888780" font-family="sans-serif">PDF / Word / MD</text>
+
+    <!-- Vector DB -->
+    <rect x="240" y="214" width="140" height="60" rx="8" fill="#F1EFE8" stroke="#888780" stroke-width="0.5"/>
+    <text x="310" y="236" text-anchor="middle" font-size="12" font-weight="500" fill="#5F5E5A" font-family="sans-serif">向量数据库</text>
+    <text x="310" y="256" text-anchor="middle" font-size="11" fill="#888780" font-family="sans-serif">ChromaDB / FAISS</text>
+
+    <!-- DB -->
+    <rect x="240" y="310" width="140" height="44" rx="8" fill="#FCEBEB" stroke="#A32D2D" stroke-width="0.5"/>
+    <text x="310" y="337" text-anchor="middle" font-size="12" font-weight="500" fill="#A32D2D" font-family="sans-serif">SQL 数据库 (MySQL/PG)</text>
+
+    <!-- Current position marker -->
+    <rect x="280" y="370" width="240" height="36" rx="6" fill="var(--green-light)" stroke="var(--green)" stroke-width="0.5"/>
+    <text x="400" y="392" text-anchor="middle" font-size="12" font-weight="500" fill="var(--green)" font-family="sans-serif">你现在在这里 → 基础 CRUD 已完成</text>
+
+    <!-- Arrows for future -->
+    <path d="M365 354 L365 370" fill="none" stroke="var(--green)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  </svg>
+</div>
+
+<!-- ============ Phase 0: Current ============ -->
+<div class="phase-section" id="phase0">
+  <div class="phase-header">
+    <span class="phase-num done">0</span>
+    <h2>Phase 0: 基础框架搭建 <span class="badge badge-done">已完成</span></h2>
+  </div>
+  <p>你已经搭建好了 FastAPI + SQLAlchemy + Alembic 的骨架，掌握了 Web 开发最核心的三层架构模式。这是后续所有功能的基础。</p>
+
+  <div class="tip">
+    <strong>关键认知：</strong>分层架构（API → Service → Model）的理念会贯穿整个项目。后面每个新功能都会遵循同样的分层模式。
+  </div>
+</div>
+
+<!-- ============ Phase 1: Auth ============ -->
+<div class="phase-section" id="phase1">
+  <div class="phase-header">
+    <span class="phase-num next">1</span>
+    <h2>Phase 1: 用户认证系统 <span class="badge badge-next">下一步</span></h2>
+  </div>
+
+  <h3>学习目标</h3>
+  <ul class="checklist">
+    <li>理解密码哈希（bcrypt）原理，知道为什么不能存明文</li>
+    <li>理解 JWT Token 的工作流程（登录→签发→验证→过期）</li>
+    <li>掌握 FastAPI 依赖注入实现"当前用户"获取</li>
+    <li>学会用中间件保护路由</li>
+  </ul>
+
+  <h3>需要安装的依赖</h3>
+  <pre><code>passlib[bcrypt]   # 密码哈希
+python-jose       # JWT 生成与验证
+python-multipart  # 表单数据解析</code></pre>
+
+  <h3>要创建/修改的文件</h3>
+  <div class="file-tree">
+    <span class="new">app/core/security.py</span>        — 密码哈希 + JWT 工具函数<br>
+    <span class="new">app/api/auth.py</span>            — 注册/登录 API<br>
+    <span class="exist">app/models/user.py</span>        — (不变)<br>
+    <span class="exist">app/schemas/user.py</span>       — 增加 Token/Login 响应<br>
+    <span class="exist">app/core/database.py</span>      — 不变<br>
+    <span class="new">app/core/deps.py</span>            — get_current_user 依赖<br>
+    <span class="exist">main.py</span>                   — 注册 auth router
+  </div>
+
+  <h3>核心代码示例</h3>
+
+  <h4>1) 密码哈希 + JWT（app/core/security.py）</h4>
+  <pre><code>from datetime import datetime, timedelta
+from passlib.context import CryptContext
+from jose import JWTError, jwt
+
+# 密码哈希配置
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+
+def hash_password(password: str) -> str:
+    return pwd_context.hash(password)
+
+def verify_password(plain: str, hashed: str) -> bool:
+    return pwd_context.verify(plain, hashed)
+
+# JWT 配置（生产环境用环境变量！）
+SECRET_KEY = "your-secret-key-change-me"
+ALGORITHM = "HS256"
+ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24  # 24小时
+
+def create_access_token(data: dict) -> str:
+    """签发 JWT: 把 user_id 编码进去"""
+    to_encode = data.copy()
+    expire = datetime.utcnow() + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    to_encode.update({"exp": expire})
+    return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+
+def decode_access_token(token: str) -> dict | None:
+    """验证并解码 JWT，失败返回 None"""
+    try:
+        return jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+    except JWTError:
+        return None</code></pre>
+
+  <h4>2) 获取当前用户的依赖（app/core/deps.py）</h4>
+  <pre><code>from fastapi import Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordBearer
+from sqlalchemy.orm import Session
+
+from app.core.database import get_db
+from app.core.security import decode_access_token
+from app.models.user import User
+
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
+
+def get_current_user(
+    token: str = Depends(oauth2_scheme),
+    db: Session = Depends(get_db)
+) -> User:
+    """从请求头 Bearer Token 中解析出当前用户"""
+    payload = decode_access_token(token)
+    if payload is None:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED)
+    user = db.query(User).filter(User.id == payload.get("sub")).first()
+    if user is None:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED)
+    return user</code></pre>
+
+  <h4>3) 登录 API（app/api/auth.py）</h4>
+  <pre><code>@router.post("/login", response_model=TokenResponse)
+def login(
+    form_data: OAuth2PasswordRequestForm = Depends(),
+    db: Session = Depends(get_db)
+):
+    user = db.query(User).filter(User.username == form_data.username).first()
+    if not user or not verify_password(form_data.password, user.hashed_password):
+        raise HTTPException(401, detail="用户名或密码错误")
+    token = create_access_token({"sub": str(user.id)})
+    return {"access_token": token, "token_type": "bearer"}</code></pre>
+
+  <div class="tip">
+    <strong>学习要点：</strong>JWT 三大段（Header.Payload.Signature）各自的作用、中间件拦截原理、OAuth2 Password Flow 的前后端交互流程。建议画一张时序图来理解。
+  </div>
+</div>
+
+<!-- ============ Phase 2: Knowledge Base ============ -->
+<div class="phase-section" id="phase2">
+  <div class="phase-header">
+    <span class="phase-num">2</span>
+    <h2>Phase 2: 多知识库模型 <span class="badge badge-future">后续</span></h2>
+  </div>
+
+  <h3>学习目标</h3>
+  <ul class="checklist">
+    <li>数据库外键关联（User 一对多 KnowledgeBase）</li>
+    <li>多对多关系设计（User ↔ KnowledgeBase）</li>
+    <li>Alembic 增量迁移（新增表 + 外键）</li>
+  </ul>
+
+  <h3>新增数据库模型</h3>
+  <pre><code># app/models/knowledge_base.py
+class KnowledgeBase(Base):
+    __tablename__ = "knowledge_bases"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String, nullable=False)
+    description = Column(String, default="")
+    owner_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_at = Column(DateTime, server_default=func.now())
+    updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
+
+    owner = relationship("User", backref="knowledge_bases")</code></pre>
+
+  <h3>API 端点设计</h3>
+  <pre><code>POST   /api/knowledge-bases         创建知识库（需登录）
+GET    /api/knowledge-bases         我的知识库列表
+GET    /api/knowledge-bases/{id}    知识库详情
+PUT    /api/knowledge-bases/{id}    更新知识库
+DELETE /api/knowledge-bases/{id}    删除知识库</code></pre>
+
+  <div class="tip">
+    <strong>关键认知：</strong>ForeignKey 和 relationship 的区别 — FK 是数据库层面的约束，relationship 是 Python 层面的 ORM 快捷访问。一个知识库有 owner（创建者），后续可以扩展为多用户协作。
+  </div>
+</div>
+
+<!-- ============ Phase 3: Documents ============ -->
+<div class="phase-section" id="phase3">
+  <div class="phase-header">
+    <span class="phase-num">3</span>
+    <h2>Phase 3: 文档上传与解析 <span class="badge badge-future">后续</span></h2>
+  </div>
+
+  <h3>学习目标</h3>
+  <ul class="checklist">
+    <li>FastAPI 文件上传（UploadFile）</li>
+    <li>PDF/Word/Markdown 文本提取</li>
+    <li>文本分块（Text Chunking）策略</li>
+    <li>文件存储策略（本地 vs 云存储）</li>
+  </ul>
+
+  <h3>需要安装的依赖</h3>
+  <pre><code>python-multipart       # 文件上传支持
+PyMuPDF               # PDF 文本提取 (pip install pymupdf)
+python-docx           # Word 文档提取
+markdown              # Markdown 转纯文本
+aiofiles              # 异步文件操作</code></pre>
+
+  <h3>文档解析流程</h3>
+  <pre><code># app/services/document_parser.py
+import fitz  # PyMuPDF
+
+def parse_pdf(file_path: str) -> str:
+    """从 PDF 提取纯文本"""
+    text = ""
+    with fitz.open(file_path) as doc:
+        for page in doc:
+            text += page.get_text()
+    return text
+
+def parse_docx(file_path: str) -> str:
+    """从 Word 提取纯文本"""
+    from docx import Document
+    doc = Document(file_path)
+    return "\n".join(p.text for p in doc.paragraphs)
+
+def chunk_text(text: str, chunk_size=500, overlap=50) -> list[str]:
+    """将长文本按固定大小切块，块间有重叠以保持上下文连续性"""
+    chunks = []
+    for i in range(0, len(text), chunk_size - overlap):
+        chunks.append(text[i:i + chunk_size])
+    return chunks</code></pre>
+
+  <div class="tip">
+    <strong>为什么分块这么重要？</strong>向量模型有 Token 上限（通常 512/1024），整本 PDF 放不下。分块大小直接影响检索质量——太大会引入噪音，太小会丢失上下文。500 字符 + 50 重叠是入门常用配置。
+  </div>
+</div>
+
+<!-- ============ Phase 4: Embeddings ============ -->
+<div class="phase-section" id="phase4">
+  <div class="phase-header">
+    <span class="phase-num">4</span>
+    <h2>Phase 4: 向量嵌入与向量数据库 <span class="badge badge-future">后续</span></h2>
+  </div>
+
+  <h3>学习目标</h3>
+  <ul class="checklist">
+    <li>理解"嵌入"（Embedding）概念：文本→高维向量</li>
+    <li>掌握 ChromaDB 的基本用法（存储 + 查询）</li>
+    <li>理解语义搜索 vs 关键词搜索的区别</li>
+  </ul>
+
+  <h3>需要安装的依赖</h3>
+  <pre><code>chromadb        # 向量数据库（最简单入门选择）
+openai          # OpenAI API 调用（embeddings + chat）
+langchain       # (可选) 封装了很多 RAG 工具</code></pre>
+
+  <h3>核心流程</h3>
+  <pre><code># app/services/embedding_service.py
+import chromadb
+from openai import OpenAI
+
+client = OpenAI(api_key="your-api-key")
+
+# 初始化 ChromaDB（持久化到本地）
+chroma_client = chromadb.PersistentClient(path="./chroma_data")
+collection = chroma_client.get_or_create_collection(name="enterprise_docs")
+
+def embed_text(text: str) -> list[float]:
+    """调用 OpenAI 将文本转为 1536 维向量"""
+    response = client.embeddings.create(
+        model="text-embedding-ada-002",
+        input=text
+    )
+    return response.data[0].embedding
+
+def index_document(doc_id: int, chunks: list[str]):
+    """将文档的所有分块索引到向量库"""
+    for i, chunk in enumerate(chunks):
+        embedding = embed_text(chunk)
+        collection.add(
+            documents=[chunk],
+            embeddings=[embedding],
+            metadatas=[{"doc_id": str(doc_id), "chunk_index": i}],
+            ids=[f"{doc_id}_chunk_{i}"]
+        )
+
+def search_similar(query: str, top_k: int = 5) -> list[str]:
+    """搜索与 query 最相似的文档片段"""
+    query_embedding = embed_text(query)
+    results = collection.query(
+        query_embeddings=[query_embedding],
+        n_results=top_k
+    )
+    return results["documents"][0]  # 返回文本列表</code></pre>
+
+  <div class="tip">
+    <strong>关键理解：</strong>向量检索不是"找包含这个词的句子"，而是"找意思最接近的句子"。这是 RAG 能理解自然语言提问的根本原因。ChromaDB 自带余弦相似度排序。
+  </div>
+</div>
+
+<!-- ============ Phase 5: RAG ============ -->
+<div class="phase-section" id="phase5">
+  <div class="phase-header">
+    <span class="phase-num">5</span>
+    <h2>Phase 5: RAG 问答管道 <span class="badge badge-future">后续</span></h2>
+  </div>
+
+  <h3>学习目标</h3>
+  <ul class="checklist">
+    <li>理解 RAG 三个步骤：Retrieve → Augment → Generate</li>
+    <li>掌握 Prompt Engineering 基础（System Prompt + Context）</li>
+    <li>理解 Token 与成本的关系</li>
+    <li>学会 LLM 流式输出（Streaming）</li>
+  </ul>
+
+  <h3>RAG 三步流程</h3>
+  <pre><code># app/services/rag_service.py
+def rag_query(question: str, kb_id: int) -> str:
+    # Step 1: Retrieve — 从向量库找出最相关的文档片段
+    relevant_chunks = search_similar(question, top_k=5)
+    context = "\n\n".join(relevant_chunks)
+
+    # Step 2: Augment — 把找到的内容塞进 Prompt
+    prompt = f"""你是一个企业知识库助手。请根据以下资料回答问题。
+
+【参考资料】
+{context}
+
+【用户问题】
+{question}
+
+【回答要求】
+- 只能基于参考资料回答
+- 如果资料中没有相关信息，请明确说明"根据现有资料无法回答"
+- 回答时请注明引用了哪条资料"""
+
+    # Step 3: Generate — 让 LLM 生成最终答案
+    response = client.chat.completions.create(
+        model="gpt-3.5-turbo",
+        messages=[{"role": "user", "content": prompt}],
+        stream=True,  # 流式输出，用户能看到逐字生成
+    )
+    return response</code></pre>
+
+  <div class="tip">
+    <strong>RAG 为什么有效？</strong>LLM 的知识有截止日期，而且会"幻觉"（编造不存在的内容）。RAG 把最新、最相关的企业资料塞进 Prompt，让 LLM "基于事实回答"，大大降低幻觉。这就是"给 AI 查资料，然后让它作答"。
+  </div>
+</div>
+
+<!-- ============ Phase 6: Chat ============ -->
+<div class="phase-section" id="phase6">
+  <div class="phase-header">
+    <span class="phase-num">6</span>
+    <h2>Phase 6: 多轮对话系统 <span class="badge badge-future">后续</span></h2>
+  </div>
+
+  <h3>学习目标</h3>
+  <ul class="checklist">
+    <li>设计对话/消息的数据库模型</li>
+    <li>实现多轮对话的上下文管理</li>
+    <li>理解 Token 窗口限制及处理策略</li>
+    <li>WebSocket vs SSE（Server-Sent Events）流式推送</li>
+  </ul>
+
+  <h3>数据模型设计</h3>
+  <pre><code># app/models/chat.py
+class ChatSession(Base):
+    __tablename__ = "chat_sessions"
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id"))
+    kb_id = Column(Integer, ForeignKey("knowledge_bases.id"))
+    title = Column(String, default="新对话")
+    created_at = Column(DateTime, server_default=func.now())
+
+class ChatMessage(Base):
+    __tablename__ = "chat_messages"
+    id = Column(Integer, primary_key=True)
+    session_id = Column(Integer, ForeignKey("chat_sessions.id"))
+    role = Column(String)  # "user" 或 "assistant"
+    content = Column(Text)
+    created_at = Column(DateTime, server_default=func.now())</code></pre>
+
+  <h3>多轮对话的 Prompt 构建</h3>
+  <pre><code>def build_messages(session_id: int, question: str, kb_id: int) -> list[dict]:
+    # 1. 获取历史对话（最近 10 轮）
+    history = get_recent_messages(session_id, limit=20)
+
+    # 2. 检索相关知识
+    context = search_similar(question, top_k=5)
+
+    # 3. 构建最终消息列表
+    system_prompt = f"""你是企业知识库助手。参考资料：\n{context}"""
+
+    messages = [{"role": "system", "content": system_prompt}]
+    for msg in history:
+        messages.append({"role": msg.role, "content": msg.content})
+    messages.append({"role": "user", "content": question})
+
+    return messages</code></pre>
+
+  <div class="tip">
+    <strong>Token 窗口管理：</strong>GPT-3.5 最多 4096 tokens，GPT-4 最多 8192。你需要控制历史消息数 + 上下文长度不超出限制。常用的策略是保留最近的 N 轮对话，旧消息丢弃或做摘要。
+  </div>
+</div>
+
+<!-- ============ Phase 7: Frontend ============ -->
+<div class="phase-section" id="phase7">
+  <div class="phase-header">
+    <span class="phase-num">7</span>
+    <h2>Phase 7: 前端界面 <span class="badge badge-future">后续</span></h2>
+  </div>
+
+  <h3>学习目标</h3>
+  <ul class="checklist">
+    <li>选择一个前端框架（推荐 Vue 3 入门最简单）</li>
+    <li>实现登录页面</li>
+    <li>实现知识库管理界面</li>
+    <li>实现聊天界面（类似 ChatGPT 的体验）</li>
+    <li>文档上传与状态展示</li>
+  </ul>
+
+  <h3>技术选型建议</h3>
+  <table>
+    <tr><th>方案</th><th>框架</th><th>难度</th><th>推荐度</th></tr>
+    <tr><td>A</td><td>Vue 3 + Vite + Naive UI</td><td>⭐ 低</td><td>🌟🌟🌟 推荐</td></tr>
+    <tr><td>B</td><td>React + Next.js + shadcn/ui</td><td>⭐⭐ 中</td><td>🌟🌟</td></tr>
+    <tr><td>C</td><td>纯 HTML + Alpine.js（不分离）</td><td>⭐ 极低</td><td>🌟 快速原型</td></tr>
+  </table>
+
+  <h3>核心页面</h3>
+  <pre>
+/login             登录页
+/register          注册页
+/knowledge-bases   知识库列表 + 上传文档
+/chat/:kb_id       聊天页面（核心交互）</pre>
+
+  <div class="tip">
+    <strong>零基础建议：</strong>从方案 A（Vue 3）开始。Vue 的模板语法接近普通 HTML，学习曲线最平缓。Naive UI 组件库开箱即用，不需要自己写 CSS。先把聊天界面跑通，再美化。
+  </div>
+</div>
+
+<!-- ============ Phase 8: Deploy ============ -->
+<div class="phase-section" id="phase8">
+  <div class="phase-header">
+    <span class="phase-num">8</span>
+    <h2>Phase 8: Docker 部署上线 <span class="badge badge-future">后续</span></h2>
+  </div>
+
+  <h3>学习目标</h3>
+  <ul class="checklist">
+    <li>理解 Docker 的基本概念（镜像/容器/卷）</li>
+    <li>编写 Dockerfile + docker-compose.yml</li>
+    <li>MySQL 替代 SQLite 用于生产环境</li>
+    <li>环境变量管理（.env）</li>
+    <li>Nginx 反向代理配置</li>
+  </ul>
+
+  <h3>docker-compose.yml 示例</h3>
+  <pre><code>version: '3.8'
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=mysql+pymysql://user:pass@db:3306/enterprise
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - SECRET_KEY=${SECRET_KEY}
+    depends_on:
+      - db
+      - chromadb
+
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: enterprise
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  chromadb:
+    image: chromadb/chroma:latest
+    volumes:
+      - chroma_data:/chroma/chroma
+
+volumes:
+  mysql_data:
+  chroma_data:</code></pre>
+
+  <h3>Dockerfile 核心</h3>
+  <pre><code>FROM python:3.11-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]</code></pre>
+
+  <div class="tip">
+    <strong>上线清单：</strong>① 换 MySQL；② 改 SECRET_KEY 为随机字符串；③ 用环境变量管理所有密钥；④ 前端 build 后放到 Nginx 静态文件目录；⑤ 配置 HTTPS（Let's Encrypt 免费证书）。
+  </div>
+</div>
+
+<!-- ============ Final Structure ============ -->
+<div class="card" id="structure">
+  <h2>最终项目结构</h2>
+  <div class="file-tree">
+    <span class="dir">enterprise-ai-rag/</span><br>
+    │  <span class="exist">main.py</span><br>
+    │  <span class="exist">requirements.txt</span><br>
+    │  <span class="new">Dockerfile</span><br>
+    │  <span class="new">docker-compose.yml</span><br>
+    │  <span class="new">.env.example</span><br>
+    ├─ <span class="dir">app/</span><br>
+    │  ├─ <span class="dir">api/</span><br>
+    │  │    <span class="exist">health.py</span><br>
+    │  │    <span class="exist">users.py</span><br>
+    │  │    <span class="new">auth.py</span>              — 认证接口<br>
+    │  │    <span class="new">knowledge_bases.py</span>    — 知识库 CRUD<br>
+    │  │    <span class="new">documents.py</span>          — 文档上传<br>
+    │  │    <span class="new">chat.py</span>               — 聊天接口<br>
+    │  ├─ <span class="dir">models/</span><br>
+    │  │    <span class="exist">user.py</span><br>
+    │  │    <span class="new">knowledge_base.py</span>     — 知识库模型<br>
+    │  │    <span class="new">document.py</span>           — 文档模型<br>
+    │  │    <span class="new">chat.py</span>               — 对话模型<br>
+    │  ├─ <span class="dir">schemas/</span><br>
+    │  │    <span class="exist">user.py</span><br>
+    │  │    <span class="new">knowledge_base.py</span><br>
+    │  │    <span class="new">document.py</span><br>
+    │  │    <span class="new">chat.py</span><br>
+    │  ├─ <span class="dir">services/</span><br>
+    │  │    <span class="exist">user_service.py</span><br>
+    │  │    <span class="new">auth_service.py</span>       — 认证逻辑<br>
+    │  │    <span class="new">knowledge_base_service.py</span><br>
+    │  │    <span class="new">document_service.py</span><br>
+    │  │    <span class="new">embedding_service.py</span>  — 向量嵌入<br>
+    │  │    <span class="new">rag_service.py</span>        — RAG 引擎<br>
+    │  │    <span class="new">chat_service.py</span><br>
+    │  ├─ <span class="dir">core/</span><br>
+    │  │    <span class="exist">database.py</span><br>
+    │  │    <span class="new">security.py</span>           — 密码哈希+JWT<br>
+    │  │    <span class="new">deps.py</span>               — 依赖注入<br>
+    │  │    <span class="new">config.py</span>             — 配置管理<br>
+    ├─ <span class="new">frontend/</span>                    — 前端项目<br>
+    ├─ <span class="new">uploads/</span>                     — 文件存储目录<br>
+    ├─ <span class="new">chroma_data/</span>                 — 向量数据库<br>
+    └─ <span class="exist">alembic/</span>
+  </div>
+</div>
+
+<!-- ============ Resources ============ -->
+<div class="card" id="resources" style="background:#FAFAF8">
+  <h2>推荐学习资源</h2>
+
+  <h4>Phase 1: 认证（1-2周）</h4>
+  <ul class="checklist">
+    <li>FastAPI 官方文档 — Security 章节（OAuth2 + JWT）</li>
+    <li>JWT.io 在线调试器 — 手动解码 Token 理解结构</li>
+    <li>实操：在 Postman 中测试登录→获取 Token→带 Token 请求保护路由</li>
+  </ul>
+
+  <h4>Phase 3-4: 文档处理 + 嵌入（2-3周）</h4>
+  <ul class="checklist">
+    <li>OpenAI Embeddings 官方文档</li>
+    <li>ChromaDB 官方 Get Started Guide</li>
+    <li>概念理解：搜索 "What is semantic search"</li>
+  </ul>
+
+  <h4>Phase 5-6: RAG + 聊天（2-3周）</h4>
+  <ul class="checklist">
+    <li>LangChain 官方文档 RAG 章节（理解架构）</li>
+    <li>Prompt Engineering Guide (promptingguide.ai)</li>
+    <li>OpenAI Streaming 文档</li>
+  </ul>
+
+  <h4>Phase 8: 部署（1周）</h4>
+  <ul class="checklist">
+    <li>Docker — 官方 Get Started 教程</li>
+    <li>Docker Compose 官方文档</li>
+    <li>实操：把任何一个 Flask/FastAPI 项目 Docker 化</li>
+  </ul>
+
+  <div class="tip" style="margin-top:16px">
+    <strong>学习节奏建议：</strong>总共约 8-10 周（零基础业余时间）。每完成一个 Phase 就 git commit + 写 100 字总结你学到了什么。不要跳 Phase — 每个 Phase 都是下一个的基础。
+  </div>
+</div>
+
+<!-- Footer -->
+<div style="text-align:center; padding:32px 0; color:var(--text-secondary); font-size:13px">
+  <p>这份学习路线基于你今天（2026-08-01）的项目状态生成。</p>
+  <p>项目位置：G:\enterprise-ai-rag\ | 下一步：开始 Phase 1 认证系统</p>
+</div>
+
+</div>
+</body>
+</html>

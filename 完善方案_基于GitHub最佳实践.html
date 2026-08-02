@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise AI RAG — 完善方案（基于 GitHub 最佳实践整合）</title>
+    <style>
+        :root {
+            --bg: #f8f9fa;
+            --card-bg: #ffffff;
+            --border: #e2e8f0;
+            --text: #1a202c;
+            --text-secondary: #64748b;
+            --primary: #3b82f6;
+            --primary-light: #dbeafe;
+            --green: #10b981;
+            --green-light: #d1fae5;
+            --amber: #f59e0b;
+            --amber-light: #fef3c7;
+            --red: #ef4444;
+            --red-light: #fee2e2;
+            --purple: #8b5cf6;
+            --purple-light: #ede9fe;
+            --code-bg: #f1f5f9;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            padding: 20px;
+        }
+        .container { max-width: 1100px; margin: 0 auto; }
+        h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .subtitle { color: var(--text-secondary); font-size: 15px; margin-bottom: 30px; }
+        h2 {
+            font-size: 22px;
+            margin: 30px 0 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--border);
+        }
+        h3 { font-size: 17px; margin: 20px 0 10px; }
+        p { margin-bottom: 10px; }
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .phase-card {
+            border-left: 4px solid var(--primary);
+            transition: transform 0.15s;
+        }
+        .phase-card:hover { transform: translateX(4px); }
+        .phase-done { border-left-color: var(--green); }
+        .phase-next { border-left-color: var(--amber); }
+        .phase-future { border-left-color: var(--purple); }
+        .badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-right: 6px;
+        }
+        .badge-done { background: var(--green-light); color: var(--green); }
+        .badge-next { background: var(--amber-light); color: var(--amber); }
+        .badge-future { background: var(--purple-light); color: var(--purple); }
+        .badge-ref { background: var(--primary-light); color: var(--primary); }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+            font-size: 14px;
+        }
+        th, td {
+            padding: 8px 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        th { background: var(--code-bg); font-weight: 600; }
+        tr:hover { background: #f8fafc; }
+        pre {
+            background: var(--code-bg);
+            border-radius: 8px;
+            padding: 14px;
+            overflow-x: auto;
+            font-size: 13px;
+            line-height: 1.5;
+            margin: 10px 0;
+            font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+        }
+        code {
+            background: var(--code-bg);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+            font-size: 13px;
+        }
+        pre code { background: none; padding: 0; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .ref-box {
+            background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+            border: 1px solid #bae6fd;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+        .ref-box h4 { font-size: 15px; margin-bottom: 6px; color: #0369a1; }
+        .ref-box ul { padding-left: 18px; font-size: 13px; color: #475569; }
+        .ref-box li { margin-bottom: 3px; }
+        .highlight-box {
+            background: #fefce8;
+            border: 1px solid #fde047;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin: 12px 0;
+            font-size: 14px;
+        }
+        .progress-bar {
+            background: var(--border);
+            border-radius: 20px;
+            height: 24px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #34d399);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .toc {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        .toc ol { padding-left: 20px; }
+        .toc li { margin-bottom: 4px; }
+        .toc a { color: var(--primary); text-decoration: none; }
+        .toc a:hover { text-decoration: underline; }
+        .confirm-box {
+            background: linear-gradient(135deg, #fff7ed, #ffedd5);
+            border: 2px solid #fb923c;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 30px 0;
+        }
+        .confirm-box h3 { color: #c2410c; margin-top: 0; }
+        .check-list { list-style: none; padding-left: 0; }
+        .check-list li {
+            padding: 6px 0;
+            padding-left: 28px;
+            position: relative;
+            font-size: 14px;
+        }
+        .check-list li::before {
+            content: "☐";
+            position: absolute;
+            left: 0;
+            font-size: 18px;
+        }
+        .check-list li.done::before {
+            content: "✅";
+        }
+        .check-list li.next::before {
+            content: "🔜";
+        }
+        .arch-diagram {
+            background: #1e293b;
+            color: #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 16px 0;
+            font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            overflow-x: auto;
+            white-space: pre;
+        }
+        @media (max-width: 768px) {
+            .grid-2 { grid-template-columns: 1fr; }
+            body { padding: 10px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+<h1>Enterprise AI RAG — 完善方案</h1>
+<p class="subtitle">基于 GitHub 6 个优秀开源项目的最佳实践整合 · 生成时间 2026-08-02</p>
+
+<!-- ============ 目录 ============ -->
+<div class="toc">
+    <h3 style="margin-top:0">📑 目录</h3>
+    <ol>
+        <li><a href="#part1">GitHub 参考项目调研结果</a></li>
+        <li><a href="#part2">当前项目状态 vs 目标状态对比</a></li>
+        <li><a href="#part3">完善方案总览（7 个阶段）</a></li>
+        <li><a href="#phase-1">Phase 1：配置管理与项目结构重构</a></li>
+        <li><a href="#phase-2">Phase 2：多知识库模型设计</a></li>
+        <li><a href="#phase-3">Phase 3：文档上传与解析管道</a></li>
+        <li><a href="#phase-4">Phase 4：向量嵌入 + ChromaDB</a></li>
+        <li><a href="#phase-5">Phase 5：RAG 问答管道</a></li>
+        <li><a href="#phase-6">Phase 6：多轮对话系统</a></li>
+        <li><a href="#phase-7">Phase 7：Docker 部署上线</a></li>
+        <li><a href="#confirm">确认方案</a></li>
+    </ol>
+</div>
+
+<!-- ============ Part 1: 参考项目 ============ -->
+<h2 id="part1">1. GitHub 参考项目调研结果</h2>
+
+<p>我在 GitHub 上搜索了 <strong>6 个</strong>与你的项目目标高度一致的企业级 RAG 知识库项目，以下是核心发现：</p>
+
+<div class="grid-2">
+    <div class="ref-box">
+        <h4>① DeepRAG (t0ugh-sys)</h4>
+        <p style="font-size:13px;color:#64748b">⭐ FastAPI + Vue 3 + Milvus/FAISS</p>
+        <ul>
+            <li><b>混合检索</b>：向量 + BM25 加权融合 + MMR 多样性采样</li>
+            <li><b>Reranker 重排</b>：BAAI/bge-reranker-base</li>
+            <li><b>查询改写</b>：4 种策略（扩展/分解/HyDE/智能推荐）</li>
+            <li><b>多租户</b>：命名空间隔离 + Namespace 级 Key 授权</li>
+            <li><b>审计日志</b>：记录管理/写接口操作</li>
+            <li><b>评测框架</b>：nDCG、MRR、Hit@K</li>
+            <li><b>Docker Compose</b>：一键部署</li>
+            <li><b>失败兜底</b>：Milvus→FAISS 自动回退</li>
+        </ul>
+    </div>
+    <div class="ref-box">
+        <h4>② Enterprise-Agent (Lzzsb)</h4>
+        <p style="font-size:13px;color:#64748b">⭐ LangChain + FastAPI + Streamlit</p>
+        <ul>
+            <li><b>安全护栏</b>：Prompt Injection 检测 + 风险分级</li>
+            <li><b>LLM 工厂</b>：单例管理，支持自定义 temperature</li>
+            <li><b>配置管理</b>：Pydantic Settings + .env</li>
+            <li><b>分层架构</b>：core / rag / agent / api 四层</li>
+            <li><b>Docker Compose</b>：API + Web 双容器</li>
+            <li><b>.env.example</b>：环境变量模板</li>
+        </ul>
+    </div>
+    <div class="ref-box">
+        <h4>③ ModelX RAG (qyhua0)</h4>
+        <p style="font-size:13px;color:#64748b">⭐ LangChain v0.3 + FastAPI + Vue3 + Ollama</p>
+        <ul>
+            <li><b>多知识库</b>：独立管理，互不干扰</li>
+            <li><b>SSE 流式问答</b>：实时打字效果</li>
+            <li><b>PaddleOCR</b>：PDF 图片页自动 OCR</li>
+            <li><b>引用溯源</b>：标注文档来源和相似度</li>
+            <li><b>ChromaDB</b>：持久化向量库</li>
+            <li><b>SQLAlchemy + MySQL</b>：业务数据库</li>
+            <li><b>本地目录扫描</b>：支持文件上传 & 路径扫描</li>
+        </ul>
+    </div>
+    <div class="ref-box">
+        <h4>④ TheUltimateRAG (Matrixxboy)</h4>
+        <p style="font-size:13px;color:#64748b">⭐ FastAPI + LangChain + ChromaDB</p>
+        <ul>
+            <li><b>多租户隔离</b>：每个用户数据完全隔离</li>
+            <li><b>组织级知识共享</b>：团队文档不重复</li>
+            <li><b>会话感知记忆</b>：跨轮次保留上下文</li>
+            <li><b>混合语义搜索</b>：元数据 + 逻辑过滤</li>
+            <li><b>RAG Visualizer</b>：实时可视化检索链路</li>
+            <li><b>即插即用</b>：可替换向量库 / LLM 提供商</li>
+        </ul>
+    </div>
+    <div class="ref-box">
+        <h4>⑤ OmniKnow-RAG (Sol-so-special)</h4>
+        <p style="font-size:13px;color:#64748b">⭐ FastAPI + LangChain + ChromaDB/Pinecone</p>
+        <ul>
+            <li><b>混合向量存储</b>：本地 ChromaDB / 云端 Pinecone</li>
+            <li><b>多源知识检索</b>：PDF + 网页 + Google Search</li>
+            <li><b>智能去重</b>：Hash 文档指纹检测重复</li>
+            <li><b>Repository Pattern</b>：抽象向量存储接口</li>
+            <li><b>Factory Pattern</b>：环境感知服务实例化</li>
+            <li><b>K8s + CI/CD</b>：GitHub Actions + HPA</li>
+        </ul>
+    </div>
+    <div class="ref-box">
+        <h4>⑥ simple-rag-example (luciofondon98)</h4>
+        <p style="font-size:13px;color:#64748b">⭐ FastAPI + Next.js + ChromaDB</p>
+        <ul>
+            <li><b>前后端分离</b>：Next.js 前端 + FastAPI 后端</li>
+            <li><b>Docker Compose</b>：dev + prod 双模式</li>
+            <li><b>Volume 挂载</b>：开发模式实时热重载</li>
+            <li><b>图片分析</b>：AI Vision 模型集成</li>
+            <li><b>语音转录</b>：Whisper API 集成</li>
+            <li><b>联网搜索</b>：文档不足时自动搜索互联网</li>
+        </ul>
+    </div>
+</div>
+
+<div class="highlight-box">
+    <b>📋 共性提炼</b>——6 个项目都有的设计模式：
+    <ul style="margin-top:6px">
+        <li><b>Pydantic Settings 配置管理</b>：统一 .env 读取，不硬编码</li>
+        <li><b>分层架构</b>：core(配置/安全) → rag(文档/向量/检索) → api(路由) → services(业务逻辑)</li>
+        <li><b>文档处理管道</b>：Loader → Splitter → Embedder → VectorStore 四步</li>
+        <li><b>ChromaDB 作为本地向量库</b>：开发阶段首选，零依赖启动</li>
+        <li><b>Docker Compose 一键部署</b>：前后端 + 数据库 + 向量库编排</li>
+        <li><b>.env.example 模板</b>：所有项目都有，方便新人上手</li>
+    </ul>
+</div>
+
+<!-- ============ Part 2: 对比 ============ -->
+<h2 id="part2">2. 当前项目状态 vs 目标状态对比</h2>
+
+<div class="card">
+    <h3 style="margin-top:0">进度总览</h3>
+    <div class="progress-bar">
+        <div class="progress-fill" style="width: 30%">30% 已完成</div>
+    </div>
+    <table>
+        <tr>
+            <th>能力模块</th>
+            <th>当前状态</th>
+            <th>参考项目普遍实现</th>
+            <th>差距</th>
+        </tr>
+        <tr>
+            <td>FastAPI 基础框架</td>
+            <td><span class="badge badge-done">✅ 已完成</span></td>
+            <td>6/6 项目都有</td>
+            <td>—</td>
+        </tr>
+        <tr>
+            <td>SQLAlchemy ORM + Alembic</td>
+            <td><span class="badge badge-done">✅ 已完成</span></td>
+            <td>4/6 项目有（2个用 SQLite 文件）</td>
+            <td>—</td>
+        </tr>
+        <tr>
+            <td>用户认证（JWT + bcrypt）</td>
+            <td><span class="badge badge-done">✅ 已完成</span></td>
+            <td>3/6 项目有完整认证</td>
+            <td>—</td>
+        </tr>
+        <tr style="background:#fffbeb">
+            <td><b>配置管理（Pydantic Settings）</b></td>
+            <td><span class="badge badge-next">🔜 缺失</span></td>
+            <td>6/6 项目都有</td>
+            <td><b>无 config.py，SECRET_KEY 等硬编码在 security.py</b></td>
+        </tr>
+        <tr style="background:#fffbeb">
+            <td><b>API 路由前缀（/api/v1）</b></td>
+            <td><span class="badge badge-next">🔜 缺失</span></td>
+            <td>4/6 项目有版本化路由</td>
+            <td><b>路由直接挂在根路径 /users，无版本管理</b></td>
+        </tr>
+        <tr style="background:#f0fdf4">
+            <td><b>多知识库模型</b></td>
+            <td><span class="badge badge-future">📋 待开发</span></td>
+            <td>5/6 项目有</td>
+            <td>无 KnowledgeBase 模型、无 User-KB 关联</td>
+        </tr>
+        <tr style="background:#f0fdf4">
+            <td><b>文档上传与解析</b></td>
+            <td><span class="badge badge-future">📋 待开发</span></td>
+            <td>6/6 项目有</td>
+            <td>无文件上传、无 PDF/Word 解析、无文本分块</td>
+        </tr>
+        <tr style="background:#f0fdf4">
+            <td><b>向量嵌入 + 向量库</b></td>
+            <td><span class="badge badge-future">📋 待开发</span></td>
+            <td>6/6 项目有（5个用 ChromaDB）</td>
+            <td>无 Embedding、无 ChromaDB</td>
+        </tr>
+        <tr style="background:#f0fdf4">
+            <td><b>RAG 问答管道</b></td>
+            <td><span class="badge badge-future">📋 待开发</span></td>
+            <td>6/6 项目有</td>
+            <td>无检索、无 Prompt 组装、无 LLM 调用</td>
+        </tr>
+        <tr style="background:#f0fdf4">
+            <td><b>多轮对话系统</b></td>
+            <td><span class="badge badge-future">📋 待开发</span></td>
+            <td>5/6 项目有</td>
+            <td>无 Conversation/Message 模型、无 SSE 流式输出</td>
+        </tr>
+        <tr style="background:#f0fdf4">
+            <td><b>Docker 部署</b></td>
+            <td><span class="badge badge-future">📋 待开发</span></td>
+            <td>6/6 项目有</td>
+            <td>无 Dockerfile、无 docker-compose.yml、无 Nginx</td>
+        </tr>
+    </table>
+</div>
+
+<!-- ============ Part 3: 方案总览 ============ -->
+<h2 id="part3">3. 完善方案总览（7 个阶段）</h2>
+
+<div class="card">
+<p>整合 6 个参考项目的最佳实践，结合你当前的项目进度，设计如下 <strong>7 个阶段的完善方案</strong>。</p>
+<p>每个阶段都有明确的目标、新增/修改的文件、核心代码示例和验证方法。</p>
+</div>
+
+<div class="arch-diagram">
+┌─────────────────────────────────────────────────────────────────┐
+│                    最终架构（目标）                               │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                 │
+│   ┌──────────┐     ┌──────────────────────────────────────┐     │
+│   │  Nginx   │────▶│           FastAPI (uvicorn)          │     │
+│   │  :80/:443│     │   /api/v1/users   /api/v1/kb          │     │
+│   └──────────┘     │   /api/v1/docs     /api/v1/chat       │     │
+│                    └──────────────────┬───────────────────┘     │
+│                                       │                          │
+│                    ┌──────────────────┼───────────────────┐     │
+│                    │                  │                   │     │
+│              ┌─────▼─────┐   ┌───────▼───────┐  ┌───────▼───┐  │
+│              │  MySQL /   │   │   ChromaDB    │  │  LLM API   │  │
+│              │  SQLite    │   │  (向量存储)    │  │ (DeepSeek/ │  │
+│              │ (业务数据)  │   │               │  │  Qwen)    │  │
+│              └───────────┘   └───────────────┘  └───────────┘  │
+│                                                                 │
+│   数据流：                                                        │
+│   用户提问 → 向量检索 ChromaDB → 组装 Prompt → LLM 生成 → 流式返回  │
+│                                                                 │
+└─────────────────────────────────────────────────────────────────┘
+</div>
+
+<table>
+    <tr>
+        <th>阶段</th>
+        <th>名称</th>
+        <th>参考来源</th>
+        <th>预计工时</th>
+        <th>状态</th>
+    </tr>
+    <tr>
+        <td>Phase 1</td>
+        <td><b>配置管理 + 项目结构重构</b></td>
+        <td>①②④⑤⑥ 全部项目</td>
+        <td>1-2 天</td>
+        <td><span class="badge badge-next">🔜 下一步</span></td>
+    </tr>
+    <tr>
+        <td>Phase 2</td>
+        <td><b>多知识库模型设计</b></td>
+        <td>③ ModelX RAG, ④ TheUltimateRAG</td>
+        <td>1-2 天</td>
+        <td><span class="badge badge-future">📋 待开发</span></td>
+    </tr>
+    <tr>
+        <td>Phase 3</td>
+        <td><b>文档上传与解析管道</b></td>
+        <td>① DeepRAG, ③ ModelX, ⑤ OmniKnow</td>
+        <td>2-3 天</td>
+        <td><span class="badge badge-future">📋 待开发</span></td>
+    </tr>
+    <tr>
+        <td>Phase 4</td>
+        <td><b>向量嵌入 + ChromaDB</b></td>
+        <td>③④⑤⑥ 全部用 ChromaDB</td>
+        <td>2-3 天</td>
+        <td><span class="badge badge-future">📋 待开发</span></td>
+    </tr>
+    <tr>
+        <td>Phase 5</td>
+        <td><b>RAG 问答管道</b></td>
+        <td>①②③④⑤⑥ 全部项目</td>
+        <td>2-3 天</td>
+        <td><span class="badge badge-future">📋 待开发</span></td>
+    </tr>
+    <tr>
+        <td>Phase 6</td>
+        <td><b>多轮对话 + SSE 流式输出</b></td>
+        <td>① DeepRAG, ③ ModelX</td>
+        <td>2-3 天</td>
+        <td><span class="badge badge-future">📋 待开发</span></td>
+    </tr>
+    <tr>
+        <td>Phase 7</td>
+        <td><b>Docker 部署上线</b></td>
+        <td>①②③⑤⑥ 全部项目</td>
+        <td>1-2 天</td>
+        <td><span class="badge badge-future">📋 待开发</span></td>
+    </tr>
+</table>
+
+<!-- ============ Phase 1 ============ -->
+<h2 id="phase-1">Phase 1：配置管理 + 项目结构重构</h2>
+
+<div class="card phase-card phase-next">
+    <span class="badge badge-next">🔜 下一步</span>
+    <span class="badge badge-ref">参考：①②④⑤⑥</span>
+
+    <h3>目标</h3>
+    <p>将硬编码的配置（SECRET_KEY、数据库 URL、TOKEN 过期时间等）统一到 <code>.env</code> + Pydantic Settings 管理；路由加上 <code>/api/v1</code> 前缀；补充 <code>.env.example</code> 模板。</p>
+
+    <h3>新增/修改的文件</h3>
+    <table>
+        <tr><th>文件</th><th>操作</th><th>说明</th></tr>
+        <tr><td><code>app/core/config.py</code></td><td>新增</td><td>Pydantic Settings，统一读取 .env</td></tr>
+        <tr><td><code>.env</code></td><td>新增</td><td>实际环境变量（不提交 Git）</td></tr>
+        <tr><td><code>.env.example</code></td><td>新增</td><td>环境变量模板（提交 Git）</td></tr>
+        <tr><td><code>.gitignore</code></td><td>新增</td><td>忽略 .env、__pycache__、*.db、data/</td></tr>
+        <tr><td><code>app/core/security.py</code></td><td>修改</td><td>从 config.py 读取配置，不再硬编码</td></tr>
+        <tr><td><code>app/core/database.py</code></td><td>修改</td><td>从 config.py 读取 DATABASE_URL</td></tr>
+        <tr><td><code>main.py</code></td><td>修改</td><td>路由前缀改为 /api/v1</td></tr>
+        <tr><td><code>app/api/users.py</code></td><td>修改</td><td>路由路径适配新前缀</td></tr>
+        <tr><td><code>requirements.txt</code></td><td>修改</td><td>新增 python-dotenv, pydantic-settings</td></tr>
+    </table>
+
+    <h3>核心代码：app/core/config.py</h3>
+    <pre><code>from pydantic_settings import BaseSettings
+
+class Settings(BaseSettings):
+    # 应用配置
+    APP_NAME: str = "Enterprise AI RAG"
+    DEBUG: bool = True
+
+    # 数据库
+    DATABASE_URL: str = "sqlite:///./enterprise_ai.db"
+
+    # JWT 认证
+    SECRET_KEY: str = "your-secret-key-change-in-production"
+    ALGORITHM: str = "HS256"
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
+
+    # LLM 配置（Phase 5 用）
+    LLM_API_KEY: str = ""
+    LLM_BASE_URL: str = "https://api.deepseek.com/v1"
+    LLM_MODEL_NAME: str = "deepseek-chat"
+
+    # Embedding 配置（Phase 4 用）
+    EMBEDDING_MODEL: str = "BAAI/bge-small-zh-v1.5"
+    CHROMA_PERSIST_DIR: str = "./data/chroma_db"
+
+    # 文档上传
+    UPLOAD_DIR: str = "./data/uploads"
+    MAX_FILE_SIZE: int = 50 * 1024 * 1024  # 50MB
+
+    class Config:
+        env_file = ".env"
+        case_sensitive = True
+
+settings = Settings()</code></pre>
+
+    <h3>核心代码：.env.example</h3>
+    <pre><code># ===== 应用配置 =====
+APP_NAME=Enterprise AI RAG
+DEBUG=True
+
+# ===== 数据库 =====
+DATABASE_URL=sqlite:///./enterprise_ai.db
+
+# ===== JWT 认证 =====
+SECRET_KEY=your-secret-key-change-in-production
+ALGORITHM=HS256
+ACCESS_TOKEN_EXPIRE_MINUTES=60
+
+# ===== LLM 配置 =====
+LLM_API_KEY=your-api-key-here
+LLM_BASE_URL=https://api.deepseek.com/v1
+LLM_MODEL_NAME=deepseek-chat
+
+# ===== Embedding 模型 =====
+EMBEDDING_MODEL=BAAI/bge-small-zh-v1.5
+CHROMA_PERSIST_DIR=./data/chroma_db
+
+# ===== 文档上传 =====
+UPLOAD_DIR=./data/uploads
+MAX_FILE_SIZE=52428800</code></pre>
+
+    <h3>核心代码：main.py 路由前缀修改</h3>
+    <pre><code>from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from app.api.users import router as user_router
+from app.api.health import router as health_router
+
+app = FastAPI(title="Enterprise AI RAG", version="1.0.0")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# 路由统一挂载在 /api/v1 下
+app.include_router(health_router, prefix="/api/v1", tags=["health"])
+app.include_router(user_router, prefix="/api/v1", tags=["users"])</code></pre>
+
+    <div class="highlight-box">
+        <b>为什么先做这个？</b> 所有后续 Phase（知识库、文档、向量、LLM）都需要配置管理。
+        如果现在不统一配置，后面每加一个功能就要改一次代码——先把 <code>config.py</code> 搭好，
+        后面所有配置只需要往 <code>.env</code> 加一行就行。
+    </div>
+</div>
+
+<!-- ============ Phase 2 ============ -->
+<h2 id="phase-2">Phase 2：多知识库模型设计</h2>
+
+<div class="card phase-card phase-future">
+    <span class="badge badge-future">📋 待开发</span>
+    <span class="badge badge-ref">参考：③ ModelX RAG, ④ TheUltimateRAG</span>
+
+    <h3>目标</h3>
+    <p>实现多知识库管理：每个用户可以创建多个知识库，知识库之间数据隔离，支持知识库的增删改查和权限控制。</p>
+
+    <h3>新增的文件</h3>
+    <table>
+        <tr><th>文件</th><th>说明</th></tr>
+        <tr><td><code>app/models/knowledge_base.py</code></td><td>知识库模型（id, name, description, owner_id, ...）</td></tr>
+        <tr><td><code>app/models/document.py</code></td><td>文档模型（id, kb_id, filename, file_path, status, ...）</td></tr>
+        <tr><td><code>app/schemas/knowledge_base.py</code></td><td>知识库的请求/响应 Schema</td></tr>
+        <tr><td><code>app/schemas/document.py</code></td><td>文档的请求/响应 Schema</td></tr>
+        <tr><td><code>app/services/kb_service.py</code></td><td>知识库 CRUD 业务逻辑</td></tr>
+        <tr><td><code>app/api/knowledge_bases.py</code></td><td>知识库 API 路由</td></tr>
+        <tr><td><code>alembic/versions/xxx_add_kb_tables.py</code></td><td>数据库迁移脚本</td></tr>
+    </table>
+
+    <h3>数据模型</h3>
+    <pre><code>┌──────────────┐       ┌──────────────────────┐       ┌──────────────────┐
+│    User      │       │  KnowledgeBase       │       │    Document      │
+├──────────────┤       ├──────────────────────┤       ├──────────────────┤
+│ id (PK)      │──┐    │ id (PK)              │──┐    │ id (PK)          │
+│ username     │  │    │ name                 │  │    │ kb_id (FK)       │
+│ email        │  └─── │ owner_id (FK→User)   │  └─── │ filename        │
+│ hashed_pw    │       │ description          │       │ file_path       │
+│ is_active    │       │ is_public (bool)     │       │ file_type        │
+│ created_at   │       │ created_at           │       │ file_size        │
+│ updated_at   │       │ updated_at           │       │ chunk_count      │
+└──────────────┘       └──────────────────────┘       │ status (enum)    │
+                                                       │ created_at       │
+                                                       └──────────────────┘</code></pre>
+
+    <h3>API 设计</h3>
+    <table>
+        <tr><th>方法</th><th>路径</th><th>说明</th><th>认证</th></tr>
+        <tr><td>POST</td><td><code>/api/v1/knowledge-bases</code></td><td>创建知识库</td><td>✅</td></tr>
+        <tr><td>GET</td><td><code>/api/v1/knowledge-bases</code></td><td>我的知识库列表</td><td>✅</td></tr>
+        <tr><td>GET</td><td><code>/api/v1/knowledge-bases/{id}</code></td><td>知识库详情</td><td>✅</td></tr>
+        <tr><td>PUT</td><td><code>/api/v1/knowledge-bases/{id}</code></td><td>更新知识库</td><td>✅</td></tr>
+        <tr><td>DELETE</td><td><code>/api/v1/knowledge-bases/{id}</code></td><td>删除知识库</td><td>✅</td></tr>
+    </table>
+
+    <h3>参考要点</h3>
+    <ul>
+        <li><b>数据隔离</b>（来自 TheUltimateRAG）：查询时自动过滤 <code>WHERE owner_id = current_user.id</code></li>
+        <li><b>ChromaDB 集合隔离</b>（来自 ModelX RAG）：每个知识库对应一个 ChromaDB collection</li>
+        <li><b>文档状态枚举</b>（来自 OmniKnow）：pending → processing → ready → failed</li>
+    </ul>
+</div>
+
+<!-- ============ Phase 3 ============ -->
+<h2 id="phase-3">Phase 3：文档上传与解析管道</h2>
+
+<div class="card phase-card phase-future">
+    <span class="badge badge-future">📋 待开发</span>
+    <span class="badge badge-ref">参考：① DeepRAG, ③ ModelX, ⑤ OmniKnow</span>
+
+    <h3>目标</h3>
+    <p>支持上传 PDF、Word、Markdown、TXT 文件，自动解析提取文本，按语义切分为文本块（chunk），为后续向量化做准备。</p>
+
+    <h3>新增的文件</h3>
+    <table>
+        <tr><th>文件</th><th>说明</th></tr>
+        <tr><td><code>app/services/document_service.py</code></td><td>文档上传、解析、分块业务逻辑</td></tr>
+        <tr><td><code>app/api/documents.py</code></td><td>文档上传/列表/删除 API</td></tr>
+        <tr><td><code>app/rag/__init__.py</code></td><td>RAG 模块初始化</td></tr>
+        <tr><td><code>app/rag/loader.py</code></td><td>多格式文档加载器（PDF/DOCX/MD/TXT）</td></tr>
+        <tr><td><code>app/rag/splitter.py</code></td><td>文本分块器（RecursiveCharacterTextSplitter）</td></tr>
+    </table>
+
+    <h3>文档处理管道</h3>
+    <div class="arch-diagram">
+文件上传 → 保存到 data/uploads/
+    │
+    ▼
+Loader（按格式选择解析器）
+├── .pdf  → pdfplumber 提取文本 + 页码
+├── .docx → python-docx 提取段落
+├── .md   → 直接读取
+├── .txt  → 直接读取
+└── 其他  → 拒绝
+    │
+    ▼
+Splitter（RecursiveCharacterTextSplitter）
+├── chunk_size = 500 字符
+├── chunk_overlap = 50 字符
+├── separators = ["\n\n", "\n", "。", "！", "？", " ", ""]
+└── 保留 metadata：{source, page, chunk_index}
+    │
+    ▼
+Document 记录写入数据库（status=processing）
+    │
+    ▼
+（Phase 4 接续：向量化 → 存入 ChromaDB）
+    </div>
+
+    <h3>核心代码：app/rag/loader.py</h3>
+    <pre><code>from pathlib import Path
+from langchain_core.documents import Document
+
+def load_file(file_path: str) -> list[Document]:
+    ext = Path(file_path).suffix.lower()
+
+    if ext == ".pdf":
+        from langchain_community.document_loaders import PDFPlumberLoader
+        loader = PDFPlumberLoader(file_path)
+    elif ext == ".docx":
+        from langchain_community.document_loaders import Docx2txtLoader
+        loader = Docx2txtLoader(file_path)
+    elif ext in (".md", ".txt"):
+        from langchain_community.document_loaders import TextLoader
+        loader = TextLoader(file_path, encoding="utf-8")
+    else:
+        raise ValueError(f"Unsupported file type: {ext}")
+
+    return loader.load()</code></pre>
+
+    <h3>核心代码：app/rag/splitter.py</h3>
+    <pre><code>from langchain_text_splitters import RecursiveCharacterTextSplitter
+from langchain_core.documents import Document
+
+def split_documents(
+    documents: list[Document],
+    chunk_size: int = 500,
+    chunk_overlap: int = 50,
+) -> list[Document]:
+    """将文档切分为文本块，保留中文语义边界"""
+    splitter = RecursiveCharacterTextSplitter(
+        chunk_size=chunk_size,
+        chunk_overlap=chunk_overlap,
+        separators=["\n\n", "\n", "。", "！", "？", "；", " ", ""],
+    )
+    return splitter.split_documents(documents)</code></pre>
+
+    <h3>API 设计</h3>
+    <table>
+        <tr><th>方法</th><th>路径</th><th>说明</th></tr>
+        <tr><td>POST</td><td><code>/api/v1/knowledge-bases/{kb_id}/documents</code></td><td>上传文档（multipart/form-data）</td></tr>
+        <tr><td>GET</td><td><code>/api/v1/knowledge-bases/{kb_id}/documents</code></td><td>文档列表</td></tr>
+        <tr><td>DELETE</td><td><code>/api/v1/knowledge-bases/{kb_id}/documents/{doc_id}</code></td><td>删除文档</td></tr>
+    </table>
+
+    <h3>参考要点</h3>
+    <ul>
+        <li><b>中文分块</b>（来自 DeepRAG）：separators 必须包含中文标点 <code>"。"</code> <code>"！"</code> <code>"？"</code></li>
+        <li><b>页码溯源</b>（来自 DeepRAG）：PDF 解析时记录页码到 metadata，后续引用溯源用</li>
+        <li><b>智能去重</b>（来自 OmniKnow）：用文件内容 hash 检测重复上传</li>
+        <li><b>文件大小限制</b>（来自全部项目）：上传前校验文件大小和类型</li>
+    </ul>
+</div>
+
+<!-- ============ Phase 4 ============ -->
+<h2 id="phase-4">Phase 4：向量嵌入 + ChromaDB</h2>
+
+<div class="card phase-card phase-future">
+    <span class="badge badge-future">📋 待开发</span>
+    <span class="badge badge-ref">参考：③④⑤⑥ 全部用 ChromaDB</span>
+
+    <h3>目标</h3>
+    <p>将文档分块后的文本通过 Embedding 模型转为向量，存入 ChromaDB 向量数据库，支持语义相似度搜索。</p>
+
+    <h3>新增的文件</h3>
+    <table>
+        <tr><th>文件</th><th>说明</th></tr>
+        <tr><td><code>app/rag/embedding.py</code></td><td>Embedding 模型加载（HuggingFace 本地模型）</td></tr>
+        <tr><td><code>app/rag/vector_store.py</code></td><td>ChromaDB 向量存储封装</td></tr>
+        <tr><td><code>app/services/document_service.py</code></td><td>修改：文档处理完成后自动向量化</td></tr>
+    </table>
+
+    <h3>架构</h3>
+    <div class="arch-diagram">
+文档分块 (chunks)
+    │
+    ▼
+Embedding 模型（BAAI/bge-small-zh-v1.5）
+    │  每个块 → 512维向量
+    ▼
+ChromaDB
+├── Collection: "kb_1"  （知识库1的所有向量）
+├── Collection: "kb_2"  （知识库2的所有向量）
+└── Collection: "kb_3"
+    │
+    │  查询时：
+    │  question → embed(question) → collection.query(question_vector, top_k=5)
+    ▼
+返回最相关的 5 个文本块 + 相似度分数
+    </div>
+
+    <h3>核心代码：app/rag/embedding.py</h3>
+    <pre><code>from langchain_huggingface import HuggingFaceEmbeddings
+from app.core.config import settings
+
+_embedding_model = None
+
+def get_embedding_model():
+    """单例模式加载 Embedding 模型（避免重复加载）"""
+    global _embedding_model
+    if _embedding_model is None:
+        _embedding_model = HuggingFaceEmbeddings(
+            model_name=settings.EMBEDDING_MODEL,
+            model_kwargs={"device": "cpu"},
+            encode_kwargs={"normalize_embeddings": True},
+        )
+    return _embedding_model</code></pre>
+
+    <h3>核心代码：app/rag/vector_store.py</h3>
+    <pre><code>from langchain_chroma import Chroma
+from app.rag.embedding import get_embedding_model
+from app.core.config import settings
+
+def get_vector_store(collection_name: str) -> Chroma:
+    """获取指定知识库的 ChromaDB 向量存储"""
+    return Chroma(
+        collection_name=collection_name,
+        embedding_function=get_embedding_model(),
+        persist_directory=settings.CHROMA_PERSIST_DIR,
+    )
+
+def add_documents(collection_name: str, documents: list) -> None:
+    """将文档块写入向量库"""
+    vs = get_vector_store(collection_name)
+    vs.add_documents(documents)
+
+def search_similar(
+    collection_name: str,
+    query: str,
+    top_k: int = 5,
+) -> list:
+    """语义相似度搜索"""
+    vs = get_vector_store(collection_name)
+    return vs.similarity_search_with_relevance_scores(query, k=top_k)</code></pre>
+
+    <h3>参考要点</h3>
+    <ul>
+        <li><b>ChromaDB 持久化</b>（来自 ModelX RAG）：<code>persist_directory</code> 指定存储路径，重启不丢失</li>
+        <li><b>Collection 隔离</b>（来自 TheUltimateRAG）：每个知识库一个 collection，数据天然隔离</li>
+        <li><b>单例 Embedding 模型</b>（来自 Enterprise-Agent）：模型只加载一次，避免内存浪费</li>
+        <li><b>归一化向量</b>（来自 DeepRAG）：<code>normalize_embeddings=True</code>，余弦相似度更准确</li>
+        <li><b>中文 Embedding 模型</b>（来自 DeepRAG + ModelX）：<code>BAAI/bge-small-zh-v1.5</code> 中文效果好，体积小</li>
+    </ul>
+</div>
+
+<!-- ============ Phase 5 ============ -->
+<h2 id="phase-5">Phase 5：RAG 问答管道</h2>
+
+<div class="card phase-card phase-future">
+    <span class="badge badge-future">📋 待开发</span>
+    <span class="badge badge-ref">参考：①②③④⑤⑥ 全部项目</span>
+
+    <h3>目标</h3>
+    <p>用户提问 → 向量检索相关文档块 → 组装 Prompt → 调用 LLM 生成回答 → 返回答案 + 引用来源。</p>
+
+    <h3>新增的文件</h3>
+    <table>
+        <tr><th>文件</th><th>说明</th></tr>
+        <tr><td><code>app/rag/llm.py</code></td><td>LLM 调用封装（OpenAI 兼容 API）</td></tr>
+        <tr><td><code>app/rag/chain.py</code></td><td>RAG 链：检索 → Prompt 组装 → LLM 生成</td></tr>
+        <tr><td><code>app/rag/prompt.py</code></td><td>Prompt 模板管理</td></tr>
+        <tr><td><code>app/services/chat_service.py</code></td><td>聊天业务逻辑</td></tr>
+        <tr><td><code>app/api/chat.py</code></td><td>聊天 API 路由</td></tr>
+    </table>
+
+    <h3>RAG 问答流程</h3>
+    <div class="arch-diagram">
+用户提问："公司请假流程是什么？"
+    │
+    ▼
+1. 向量检索（ChromaDB）
+   question → embed(question) → similarity_search(top_k=5)
+   返回：5 个最相关的文档块 + 相似度分数
+    │
+    ▼
+2. Prompt 组装
+   ┌─────────────────────────────────────────┐
+   │ System: 你是企业知识库助手，请根据以下    │
+   │ 参考资料回答用户问题。如果资料中没有答案，│
+   │ 请说"根据现有资料无法回答"。              │
+   │                                          │
+   │ 参考资料：                               │
+   │ [1] (来源: 员工手册.pdf, 第3页, 相似度0.92)│
+   │ 员工请假需提前3天在OA系统提交申请...     │
+   │ [2] (来源: 考勤制度.docx, 相似度0.85)     │
+   │ 请假类型包括事假、病假、年假...          │
+   │                                          │
+   │ 用户问题：公司请假流程是什么？            │
+   └─────────────────────────────────────────┘
+    │
+    ▼
+3. LLM 生成（DeepSeek / Qwen）
+   调用 OpenAI 兼容 API，temperature=0.3（确定性优先）
+    │
+    ▼
+4. 返回结果
+   {
+     "answer": "根据员工手册，请假流程为...",
+     "sources": [
+       {"doc": "员工手册.pdf", "page": 3, "score": 0.92},
+       {"doc": "考勤制度.docx", "page": 1, "score": 0.85}
+     ]
+   }
+    </div>
+
+    <h3>核心代码：app/rag/llm.py</h3>
+    <pre><code>from langchain_openai import ChatOpenAI
+from app.core.config import settings
+
+_llm = None
+
+def get_llm() -> ChatOpenAI:
+    """单例 LLM 实例（OpenAI 兼容 API）"""
+    global _llm
+    if _llm is None:
+        _llm = ChatOpenAI(
+            api_key=settings.LLM_API_KEY,
+            base_url=settings.LLM_BASE_URL,
+            model=settings.LLM_MODEL_NAME,
+            temperature=0.3,  # 企业问答场景：确定性 > 创造性
+            max_tokens=1024,
+        )
+    return _llm</code></pre>
+
+    <h3>核心代码：app/rag/chain.py</h3>
+    <pre><code>from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.runnables import RunnablePassthrough
+from langchain_core.output_parsers import StrOutputParser
+from app.rag.llm import get_llm
+from app.rag.vector_store import search_similar
+
+PROMPT_TEMPLATE = """你是一个企业知识库助手。请根据以下参考资料回答用户问题。
+
+参考资料：
+{context}
+
+用户问题：{question}
+
+要求：
+1. 只根据参考资料回答，不要编造
+2. 如果资料中没有答案，请说"根据现有资料无法回答"
+3. 回答中标注引用来源编号，如 [1]、[2]
+"""
+
+def rag_query(kb_collection: str, question: str, top_k: int = 5) -> dict:
+    """RAG 问答：检索 + 生成"""
+    # 1. 向量检索
+    results = search_similar(kb_collection, question, top_k=top_k)
+
+    # 2. 组装上下文（带引用编号）
+    context_parts = []
+    sources = []
+    for i, (doc, score) in enumerate(results):
+        source = doc.metadata.get("source", "未知")
+        page = doc.metadata.get("page", "")
+        context_parts.append(f"[{i+1}] (来源: {source}, 第{page}页, 相似度{score:.2f})\n{doc.page_content}")
+        sources.append({"doc": source, "page": page, "score": score})
+
+    context = "\n\n".join(context_parts)
+
+    # 3. LLM 生成
+    prompt = ChatPromptTemplate.from_template(PROMPT_TEMPLATE)
+    chain = prompt | get_llm() | StrOutputParser()
+    answer = chain.invoke({"context": context, "question": question})
+
+    return {"answer": answer, "sources": sources}</code></pre>
+
+    <h3>API 设计</h3>
+    <table>
+        <tr><th>方法</th><th>路径</th><th>说明</th></tr>
+        <tr><td>POST</td><td><code>/api/v1/knowledge-bases/{kb_id}/chat</code></td><td>单次问答</td></tr>
+        <tr><td>POST</td><td><code>/api/v1/knowledge-bases/{kb_id}/chat/stream</code></td><td>流式问答（SSE）</td></tr>
+    </table>
+
+    <h3>参考要点</h3>
+    <ul>
+        <li><b>引用溯源</b>（来自 ModelX RAG + DeepRAG）：回答附带文档来源和相似度分数</li>
+        <li><b>低 temperature</b>（来自 Langchain-Chatchat 实践）：0.3 确定性优先，避免编造</li>
+        <li><b>安全 Prompt</b>（来自 Enterprise-Agent）："如果资料中没有答案，请说无法回答"</li>
+        <li><b>OpenAI 兼容 API</b>（来自 DeepRAG + ModelX）：支持 DeepSeek/Qwen/OpenAI 等多种模型</li>
+    </ul>
+</div>
+
+<!-- ============ Phase 6 ============ -->
+<h2 id="phase-6">Phase 6：多轮对话 + SSE 流式输出</h2>
+
+<div class="card phase-card phase-future">
+    <span class="badge badge-future">📋 待开发</span>
+    <span class="badge badge-ref">参考：① DeepRAG, ③ ModelX</span>
+
+    <h3>目标</h3>
+    <p>支持多轮对话（保留上下文），SSE 流式输出（实时打字效果），对话历史持久化存储。</p>
+
+    <h3>新增的文件</h3>
+    <table>
+        <tr><th>文件</th><th>说明</th></tr>
+        <tr><td><code>app/models/conversation.py</code></td><td>对话模型（Conversation + Message）</td></tr>
+        <tr><td><code>app/schemas/conversation.py</code></td><td>对话 Schema</td></tr>
+        <tr><td><code>app/services/conversation_service.py</code></td><td>对话管理业务逻辑</td></tr>
+        <tr><td><code>app/api/conversations.py</code></td><td>对话 API 路由</td></tr>
+    </table>
+
+    <h3>数据模型</h3>
+    <pre><code>┌──────────────────────┐       ┌──────────────────────┐
+│   Conversation        │       │      Message          │
+├──────────────────────┤       ├──────────────────────┤
+│ id (PK)               │──┐    │ id (PK)              │
+│ user_id (FK→User)    │  │    │ conversation_id (FK) │
+│ kb_id (FK→KB)        │  └─── │ role (user/assistant) │
+│ title                 │       │ content              │
+│ created_at            │       │ sources (JSON)        │
+│ updated_at            │       │ created_at           │
+└──────────────────────┘       └──────────────────────┘</code></pre>
+
+    <h3>SSE 流式输出原理</h3>
+    <pre><code># 后端：StreamingResponse + SSE 格式
+from fastapi.responses import StreamingResponse
+import json, asyncio
+
+async def stream_chat(kb_id: int, question: str, ...):
+    async def event_generator():
+        # 1. 先返回检索到的来源
+        yield f"data: {json.dumps({'type': 'sources', 'data': sources})}\n\n"
+
+        # 2. 流式返回 LLM 生成的每个 token
+        async for chunk in llm.astream(prompt):
+            yield f"data: {json.dumps({'type': 'token', 'data': chunk.content})}\n\n"
+
+        # 3. 返回完成信号
+        yield f"data: {json.dumps({'type': 'done'})}\n\n"
+
+    return StreamingResponse(event_generator(), media_type="text/event-stream")</code></pre>
+
+    <h3>API 设计</h3>
+    <table>
+        <tr><th>方法</th><th>路径</th><th>说明</th></tr>
+        <tr><td>POST</td><td><code>/api/v1/conversations</code></td><td>创建对话（关联知识库）</td></tr>
+        <tr><td>GET</td><td><code>/api/v1/conversations</code></td><td>对话列表</td></tr>
+        <tr><td>POST</td><td><code>/api/v1/conversations/{id}/messages</code></td><td>发送消息（返回回答）</td></tr>
+        <tr><td>POST</td><td><code>/api/v1/conversations/{id}/messages/stream</code></td><td>流式发送消息（SSE）</td></tr>
+        <tr><td>DELETE</td><td><code>/api/v1/conversations/{id}</code></td><td>删除对话</td></tr>
+    </table>
+
+    <h3>参考要点</h3>
+    <ul>
+        <li><b>窗口记忆</b>（来自 DeepRAG + ChainKnowledge）：保留最近 N 轮对话，避免上下文爆炸</li>
+        <li><b>SSE 流式</b>（来自 ModelX RAG）：先返回 sources，再流式返回 answer</li>
+        <li><b>对话标题自动生成</b>（来自 ModelX RAG）：用第一条消息的前 20 字作为标题</li>
+        <li><b>对话隔离</b>（来自 TheUltimateRAG）：查询时 WHERE user_id = current_user.id</li>
+    </ul>
+</div>
+
+<!-- ============ Phase 7 ============ -->
+<h2 id="phase-7">Phase 7：Docker 部署上线</h2>
+
+<div class="card phase-card phase-future">
+    <span class="badge badge-future">📋 待开发</span>
+    <span class="badge badge-ref">参考：①②③⑤⑥ 全部项目</span>
+
+    <h3>目标</h3>
+    <p>Docker 一键部署：FastAPI 后端 + ChromaDB 向量库 + Nginx 反向代理，支持开发/生产两种模式。</p>
+
+    <h3>新增的文件</h3>
+    <table>
+        <tr><th>文件</th><th>说明</th></tr>
+        <tr><td><code>Dockerfile</code></td><td>Python 后端镜像构建</td></tr>
+        <tr><td><code>docker-compose.yml</code></td><td>生产部署编排（后端 + Nginx）</td></tr>
+        <tr><td><code>docker-compose.dev.yml</code></td><td>开发部署（挂载源码，热重载）</td></tr>
+        <tr><td><code>docker/nginx.conf</code></td><td>Nginx 反向代理配置</td></tr>
+        <tr><td><code>.dockerignore</code></td><td>排除不需要的文件</td></tr>
+    </table>
+
+    <h3>核心代码：Dockerfile</h3>
+    <pre><code>FROM python:3.12-slim
+
+WORKDIR /app
+
+# 系统依赖（PDF 解析等需要）
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+# Python 依赖
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# 应用代码
+COPY . .
+
+# 数据目录
+RUN mkdir -p data/uploads data/chroma_db
+
+EXPOSE 8000
+
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]</code></pre>
+
+    <h3>核心代码：docker-compose.yml</h3>
+    <pre><code>version: "3.8"
+
+services:
+  backend:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+      - ./enterprise_ai.db:/app/enterprise_ai.db
+    env_file:
+      - .env
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - backend
+    restart: unless-stopped</code></pre>
+
+    <h3>核心代码：docker/nginx.conf</h3>
+    <pre><code>server {
+    listen 80;
+    server_name localhost;
+
+    # API 反向代理
+    location /api/ {
+        proxy_pass http://backend:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+
+        # SSE 支持（关键！）
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_read_timeout 300s;
+    }
+
+    # Swagger 文档
+    location /docs {
+        proxy_pass http://backend:8000;
+    }
+
+    location /openapi.json {
+        proxy_pass http://backend:8000;
+    }
+}</code></pre>
+
+    <h3>参考要点</h3>
+    <ul>
+        <li><b>dev/prod 双模式</b>（来自 simple-rag-example）：dev 挂载源码热重载，prod 不挂载</li>
+        <li><b>Nginx SSE 配置</b>（来自 DeepRAG）：<code>proxy_buffering off</code> 必须设置，否则流式输出会卡住</li>
+        <li><b>数据持久化</b>（来自全部项目）：data/ 目录映射到宿主机，容器重建不丢数据</li>
+        <li><b>环境变量隔离</b>（来自全部项目）：通过 <code>env_file: .env</code> 注入</li>
+    </ul>
+</div>
+
+<!-- ============ 最终项目结构 ============ -->
+<h2>最终项目结构预览</h2>
+
+<div class="card">
+    <pre><code>enterprise-ai-rag/
+├── app/
+│   ├── __init__.py
+│   ├── api/
+│   │   ├── __init__.py
+│   │   ├── health.py              # 健康检查
+│   │   ├── users.py                # 用户管理 + 认证 ✅
+│   │   ├── knowledge_bases.py      # 知识库管理（Phase 2）
+│   │   ├── documents.py            # 文档上传（Phase 3）
+│   │   ├── chat.py                 # 单次问答（Phase 5）
+│   │   └── conversations.py        # 多轮对话（Phase 6）
+│   ├── core/
+│   │   ├── __init__.py
+│   │   ├── config.py               # Pydantic Settings（Phase 1）
+│   │   ├── database.py             # SQLAlchemy 引擎 ✅
+│   │   └── security.py             # JWT + bcrypt ✅
+│   ├── models/
+│   │   ├── __init__.py
+│   │   ├── base.py                 # SQLAlchemy Base ✅
+│   │   ├── user.py                 # 用户模型 ✅
+│   │   ├── knowledge_base.py       # 知识库模型（Phase 2）
+│   │   ├── document.py             # 文档模型（Phase 2）
+│   │   └── conversation.py         # 对话模型（Phase 6）
+│   ├── schemas/
+│   │   ├── __init__.py
+│   │   ├── user.py                 # 用户 Schema ✅
+│   │   ├── knowledge_base.py       # 知识库 Schema（Phase 2）
+│   │   ├── document.py             # 文档 Schema（Phase 2）
+│   │   └── conversation.py         # 对话 Schema（Phase 6）
+│   ├── services/
+│   │   ├── __init__.py
+│   │   ├── user_service.py         # 用户业务 ✅
+│   │   ├── kb_service.py            # 知识库业务（Phase 2）
+│   │   ├── document_service.py     # 文档业务（Phase 3）
+│   │   ├── chat_service.py          # 聊天业务（Phase 5）
+│   │   └── conversation_service.py  # 对话业务（Phase 6）
+│   ├── rag/                        # RAG 核心模块
+│   │   ├── __init__.py
+│   │   ├── loader.py               # 文档加载（Phase 3）
+│   │   ├── splitter.py             # 文本分块（Phase 3）
+│   │   ├── embedding.py            # Embedding 模型（Phase 4）
+│   │   ├── vector_store.py         # ChromaDB 封装（Phase 4）
+│   │   ├── llm.py                  # LLM 调用（Phase 5）
+│   │   ├── chain.py                # RAG 链（Phase 5）
+│   │   └── prompt.py               # Prompt 模板（Phase 5）
+│   └── utils/
+│       └── __init__.py
+├── alembic/
+│   ├── env.py
+│   └── versions/
+├── docker/
+│   └── nginx.conf                  # Nginx 配置（Phase 7）
+├── data/                           # 运行时数据（不提交 Git）
+│   ├── uploads/                    # 上传的文档
+│   └── chroma_db/                  # ChromaDB 向量库
+├── .env                            # 环境变量（不提交 Git）
+├── .env.example                    # 环境变量模板
+├── .gitignore
+├── .dockerignore
+├── Dockerfile                      # Docker 镜像（Phase 7）
+├── docker-compose.yml              # 生产部署（Phase 7）
+├── docker-compose.dev.yml          # 开发部署（Phase 7）
+├── main.py                         # FastAPI 入口 ✅
+├── requirements.txt                # 依赖列表 ✅
+├── alembic.ini
+└── README.md</code></pre>
+</div>
+
+<!-- ============ 确认 ============ -->
+<h2 id="confirm">确认方案</h2>
+
+<div class="confirm-box">
+    <h3>👉 需要你确认</h3>
+    <p>以上是基于 GitHub 6 个优秀项目整合的完善方案。在你确认之前，我不会修改任何代码。</p>
+
+    <p style="margin-top:16px"><b>请选择你想要怎么推进：</b></p>
+
+    <ul class="check-list">
+        <li class="done">Phase 0：FastAPI + SQLAlchemy + Alembic 基础框架 — <b>已完成</b></li>
+        <li class="done">Phase 1a：用户认证（JWT + bcrypt）— <b>已完成</b></li>
+        <li class="next"><b>Phase 1b：配置管理 + 项目结构重构</b> — 等你确认后开始</li>
+        <li>Phase 2：多知识库模型设计</li>
+        <li>Phase 3：文档上传与解析管道</li>
+        <li>Phase 4：向量嵌入 + ChromaDB</li>
+        <li>Phase 5：RAG 问答管道</li>
+        <li>Phase 6：多轮对话 + SSE 流式输出</li>
+        <li>Phase 7：Docker 部署上线</li>
+    </ul>
+
+    <p style="margin-top:16px; font-size:15px">
+        <b>你可以选择：</b><br>
+        1. <b>从 Phase 1b 开始逐步实施</b> — 我会一个阶段一个阶段帮你改代码，每步验证通过再进入下一步<br>
+        2. <b>只先做 Phase 1b（配置管理重构）</b> — 改完确认满意后再继续<br>
+        3. <b>全部一起做</b> — 我一口气把 Phase 1b-7 全部实现<br>
+        4. <b>调整方案</b> — 你对这个方案有修改意见
+    </p>
+
+    <p style="margin-top:12px; font-size:14px; color:#92400e">
+        请回复你的选择，或者告诉我你对方案有什么调整意见。
+    </p>
+</div>
+
+</div>
+</body>
+</html>
