@@ -22,15 +22,19 @@ def main() -> None:
     target.mkdir(parents=True, exist_ok=True)
 
     copied = []
+    data_dir = project_root / "data"
 
-    # 1) 业务 SQLite
+    # 1) 业务 SQLite（根目录（非容器）或 data/ 下（Docker 部署））
     db_file = project_root / "enterprise_ai.db"
+    docker_db_file = data_dir / "enterprise_ai.db"
     if db_file.exists():
         shutil.copy2(db_file, target / db_file.name)
         copied.append(db_file.name)
+    elif docker_db_file.exists():
+        shutil.copy2(docker_db_file, target / docker_db_file.name)
+        copied.append(f"data/{docker_db_file.name}")
 
     # 2) 上传文档 + 向量库（data/ 目录）
-    data_dir = project_root / "data"
     if data_dir.exists():
         for name in ("uploads", "chroma_db"):
             src = data_dir / name
