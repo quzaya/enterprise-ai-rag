@@ -568,7 +568,7 @@ requirements.txt 补充 python-multipart（必需）、pytest、httpx（测试�
 - 新增 `docker-compose.yml`：端口 8000 映射、`./data` 绑定卷（SQLite/上传文档/向量库持久化）、`model_cache` 命名卷（嵌入模型只下载一次）、健康检查（探测 `/api/v1/`）、`restart: unless-stopped`；
 - 新增 `.dockerignore`（排除 .env、data、*.db、.venv、tests 等）；
 - `docker compose config` 校验通过；
-- ⚠️ 镜像构建待执行：本机 Docker Desktop 引擎启动缓慢，`docker compose up -d --build` 就绪后运行即可。
+- ✅ 镜像构建与运行验证完成（2026-08-03）：修复 Windows 虚拟化相关环境问题（启用虚拟机平台 + 安装 WSL2 内核）后，`enterprise-ai-rag:latest` 构建成功；一次性容器在 8001 端口验证通过——健康检查 `embedding_model_ready=true`（容器内自动完成模型下载）、SPA 与 API 文档均 200、容器内注册接口 200（自动迁移与 SQLite 正常）。验证容器已清理，本机 8000 端口服务不受影响。
 
 ### ✅ CI
 
@@ -595,5 +595,5 @@ requirements.txt 补充 python-multipart（必需）、pytest、httpx（测试�
 
 ### ⚠️ 遗留
 
-- Docker 镜像构建与容器运行验证（引擎就绪后执行）；
-- 推送远程仓库（当前仅本地提交，`git push` 待用户确认）。
+- 推送远程仓库（当前仅本地提交，`git push` 待用户确认）；
+- 正式部署：在目标机器执行 `docker compose up -d --build`（首次启动自动下载模型）。
