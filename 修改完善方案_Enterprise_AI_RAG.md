@@ -557,3 +557,43 @@ requirements.txt 补充 python-multipart（必需）、pytest、httpx（测试�
 - 开发期测试账号（22 个用户）保留未清理——删除用户数据不可逆，需用户确认后处理；
 - 按知识库配置分块参数、reranker、HyDE、性能指标等二期项；
 - Docker 部署与 CI 属于批次 D。
+
+---
+
+## 14. 批次 D 执行记录（2026-08-03）
+
+### ✅ Docker 部署
+
+- 新增 `Dockerfile`：python:3.12-slim，先装依赖（利用缓存层）再拷代码；启动命令自动执行 `alembic upgrade head` 后启动 uvicorn；
+- 新增 `docker-compose.yml`：端口 8000 映射、`./data` 绑定卷（SQLite/上传文档/向量库持久化）、`model_cache` 命名卷（嵌入模型只下载一次）、健康检查（探测 `/api/v1/`）、`restart: unless-stopped`；
+- 新增 `.dockerignore`（排除 .env、data、*.db、.venv、tests 等）；
+- `docker compose config` 校验通过；
+- ⚠️ 镜像构建待执行：本机 Docker Desktop 引擎启动缓慢，`docker compose up -d --build` 就绪后运行即可。
+
+### ✅ CI
+
+- 新增 `.github/workflows/ci.yml`：push/PR 到 main 时自动安装依赖（含 pytest/httpx）、缓存嵌入模型、运行全部测试；无 LLM_API_KEY 时评测执行用例自动跳过。
+
+### ✅ 数据备份
+
+- 新增 `scripts/backup_data.py`：一键备份 `enterprise_ai.db` + `data/uploads` + `data/chroma_db` 到时间戳目录（实测通过），用于迁移机器/容灾。
+
+### ✅ README 与文档
+
+- README 新增 Docker 部署、CI、数据备份章节；三份项目文档同步更新。
+
+### ✅ Git 提交历史整理
+
+将此前堆积的工作区改动整理为 6 个逻辑提交（工作区已干净）：
+
+1. `feat: 项目基础框架（配置/数据库/JWT认证/用户API）`
+2. `feat: 多知识库与文档管理（上传/列表/批量删除/重试）`
+3. `feat: RAG 管道（文档解析/中文分块/BGE嵌入/ChromaDB/混合检索/入库）`
+4. `feat: RAG 问答（SSE 流式/会话管理/引用来源）与前端 SPA`
+5. `feat: RAG 质量评测系统（5项指标/AI数据集/报告导出）与测试隔离`
+6. `docs: 工程化（Docker/CI/备份脚本）与项目文档`
+
+### ⚠️ 遗留
+
+- Docker 镜像构建与容器运行验证（引擎就绪后执行）；
+- 推送远程仓库（当前仅本地提交，`git push` 待用户确认）。
