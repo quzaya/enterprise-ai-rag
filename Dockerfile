@@ -19,7 +19,7 @@ COPY app ./app
 COPY alembic.ini .
 COPY alembic ./alembic
 COPY static ./static
-COPY main.py create_db.py ./
+COPY main.py ./
 
 # 数据与模型缓存目录（运行时通过卷挂载）
 RUN mkdir -p /app/data/uploads /app/data/chroma_db /app/model_cache
